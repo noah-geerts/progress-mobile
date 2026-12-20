@@ -13,29 +13,21 @@ type PerformedSetRowProps = {
 export default function PerformedSetRow({ set }: PerformedSetRowProps) {
   const { currentDay } = useCurrentDay();
   const { mutate: updateSet } = useUpdateSet(set.id, currentDay.format("YYYY-MM-DD"));
-  const { mutate: deleteSet } = useDeleteSet(set.id, currentDay.format("YYYY-MM-DD"));
+  const { mutateAsync: deleteSet } = useDeleteSet(set.id, currentDay.format("YYYY-MM-DD"));
 
-  const [weight, setWeight] = useState(String(set.weight));
-  const [reps, setReps] = useState(String(set.reps));
+  const [draftWeight, setDraftWeight] = useState<string | null>(null);
+  const [draftReps, setDraftReps] = useState<string | null>(null);
 
   function handleBlur() {
-    let weightValue = parseNumber(weight);
-    let repsValue = parseNumber(reps);
+    const weight = draftWeight?.trim() ? Number(draftWeight.replace(",", ".")) : set.weight;
+    const reps = draftReps === null ? set.reps : Number(draftReps.replace(",", "."));
 
-    if (Number.isNaN(weightValue)) {
-      weightValue = set.weight;
-    }
-
-    if (Number.isNaN(repsValue) || !Number.isInteger(repsValue) || repsValue <= 0) {
-      repsValue = set.reps;
-    }
-
-    updateSet({ reps: repsValue, weight: weightValue });
-  }
-
-  function parseNumber(number: string) {
-    number = number.replace(",", ".");
-    return Number(number);
+    setDraftWeight(null);
+    setDraftReps(null);
+    updateSet({
+      weight: Number.isFinite(weight) ? weight : set.weight,
+      reps: Number.isInteger(reps) && reps > 0 ? reps : set.reps,
+    });
   }
 
   return (
@@ -45,8 +37,8 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
           <Text style={styles.label}>weight</Text>
           <TextInput
             accessibilityLabel={"weight"}
-            value={weight}
-            onChangeText={(s) => setWeight(s)}
+            value={draftWeight ?? String(set.weight)}
+            onChangeText={setDraftWeight}
             keyboardType="decimal-pad"
             style={styles.input}
             onBlur={handleBlur}
@@ -56,8 +48,8 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
           <Text style={styles.label}>reps</Text>
           <TextInput
             accessibilityLabel={"reps"}
-            value={reps}
-            onChangeText={(s) => setReps(s)}
+            value={draftReps ?? String(set.reps)}
+            onChangeText={setDraftReps}
             keyboardType="number-pad"
             style={styles.input}
             onBlur={handleBlur}
