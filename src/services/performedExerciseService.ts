@@ -1,6 +1,8 @@
 import { CreatePerformedExerciseDto } from "@/domain/PerformedExercise/CreatePerformedExerciseDto";
+import { PerformedSet } from "@/domain/PerformedSet/PerformedSet";
 import { useApi } from "@/hooks/ApiProvider";
-import { UseMutateAsyncFunction, UseMutateFunction, useMutation } from "@tanstack/react-query";
+import { useGlobalContext } from "@/hooks/GlobalProvider";
+import { useMutation, type UseMutateAsyncFunction, type UseMutateFunction } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { randomUUID } from "expo-crypto";
 import { useCallback } from "react";
@@ -43,17 +45,21 @@ export const useDeletePE = (id: string, sessionLocalDate: string, exerciseName: 
   });
 };
 
-type AddToLogVariables = {
-  id: string;
-  exerciseId: string;
-};
-
 export type AddToLogModel = {
   exerciseId: string;
 };
 
+type AddToLogVariables = AddToLogModel & {
+  performedExerciseId: string;
+  firstSetId: string;
+};
+
+function createAddToLogVariables(model: AddToLogModel): AddToLogVariables {
+  return { ...model, performedExerciseId: randomUUID(), firstSetId: randomUUID() };
+}
+
 export const useAddToLog = (sessionLocalDate: string) => {
-  // Consume api, auth, and queryClient contexts
+  const { automaticSetId } = useGlobalContext();
   const { user } = useAuth0();
   const api = useApi();
   const sessionKey = ["sessions", user?.sub, sessionLocalDate];
@@ -81,11 +87,23 @@ export const useAddToLog = (sessionLocalDate: string) => {
       sessionId: session.id,
       position: getNextPosition(session.performedExercises),
     };
-    return await api.put<PerformedExercise>("performed-exercises/" + variables.id, body).then((response) => response.data);
+    const performedExercise: PerformedExercise = await api
+      .put<PerformedExercise>("performed-exercises/" + variables.performedExerciseId, body)
+      .then((response) => response.data);
+    const { data: firstSet } = await api.put<PerformedSet>(`sets/${variables.firstSetId}`, {
+      performedExerciseId: performedExercise.id,
+      position: 0,
+      weight: 0,
+      reps: 1,
+    });
+    return { ...performedExercise, sets: [firstSet] };
   };
   const mutation = useMutation<PerformedExercise, AxiosError, AddToLogVariables>({
     mutationFn: addToLog,
-    onError: () => Alert.alert("Failed to add performed exercise to log"),
+    onError: (error) => {
+      Alert.alert("Failed to add performed exercise to log");
+      console.log(error);
+    },
     onMutate: async (variables, context) => {
       await context.client.cancelQueries({ queryKey: sessionKey });
 
@@ -96,9 +114,10 @@ export const useAddToLog = (sessionLocalDate: string) => {
         throw new Error("The exerciseId didn't exist in the cache when trying to add a PE to the log");
       }
 
+      automaticSetId.current = variables.firstSetId;
       context.client.setQueryData<Session | null>(sessionKey, (existingSession) => {
         const session: Session = existingSession ?? {
-          id: variables.id,
+          id: variables.performedExerciseId,
           date: sessionLocalDate,
           name: sessionLocalDate,
           performedExercises: [],
@@ -108,7 +127,19 @@ export const useAddToLog = (sessionLocalDate: string) => {
           ...session,
           performedExercises: [
             ...session.performedExercises,
-            { id: variables.id, position: getNextPosition(session.performedExercises), exercise, sets: [] },
+            {
+              id: variables.performedExerciseId,
+              position: getNextPosition(session.performedExercises),
+              exercise,
+              sets: [
+                {
+                  id: variables.firstSetId,
+                  position: 0,
+                  weight: 0,
+                  reps: 1,
+                },
+              ],
+            },
           ],
         };
       });
@@ -118,13 +149,12 @@ export const useAddToLog = (sessionLocalDate: string) => {
     },
   });
 
-  // Generate once per invocation, before onMutate and mutationFn run.
   const mutate = useCallback<UseMutateFunction<PerformedExercise, AxiosError, AddToLogModel>>(
-    (body, options) => mutation.mutate({ ...body, id: randomUUID() }, options),
+    (model, options) => mutation.mutate(createAddToLogVariables(model), options),
     [mutation.mutate],
   );
   const mutateAsync = useCallback<UseMutateAsyncFunction<PerformedExercise, AxiosError, AddToLogModel>>(
-    (body, options) => mutation.mutateAsync({ ...body, id: randomUUID() }, options),
+    (model, options) => mutation.mutateAsync(createAddToLogVariables(model), options),
     [mutation.mutateAsync],
   );
 

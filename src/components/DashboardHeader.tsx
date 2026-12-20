@@ -2,14 +2,14 @@ import dayjs from "dayjs";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { theme } from "@/design/theme";
-import { useCurrentDay } from "../hooks/CurrentDayProvider";
+import { useGlobalContext } from "../hooks/GlobalProvider";
 import Header from "./Header";
 
 const buttonPressed = "rgba(235, 235, 235, 0.8)";
 const buttonBackground = "rgba(255, 255, 255, 0.9)";
 
 export default function DashboardHeader() {
-  const { currentDay, setCurrentDay } = useCurrentDay();
+  const { currentDay, setCurrentDay } = useGlobalContext();
   const dayLabel = currentDay.isSame(dayjs(), "day") ? "Today" : currentDay.format("ddd, MMM D");
 
   return (

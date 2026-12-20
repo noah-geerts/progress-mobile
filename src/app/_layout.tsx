@@ -10,7 +10,7 @@ import { NavBar } from "@/components/NavBar";
 import { theme } from "@/design/theme";
 import PanelHost from "@/design/components/PanelHost";
 import PanelProvider from "@/design/hooks/PanelProvider";
-import CurrentDayProvider from "@/hooks/CurrentDayProvider";
+import GlobalProvider from "@/hooks/GlobalProvider";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 // Tanstack Query Client
@@ -23,12 +23,12 @@ export default function Layout() {
         <QueryClientProvider client={queryClient}>
           <SafeAreaProvider>
             <GestureHandlerRootView style={styles.gestureRoot}>
-              <CurrentDayProvider>
+              <GlobalProvider>
                 <PanelProvider>
                   <StatusBar style="dark" />
                   <AuthGuard />
                 </PanelProvider>
-              </CurrentDayProvider>
+              </GlobalProvider>
             </GestureHandlerRootView>
           </SafeAreaProvider>
         </QueryClientProvider>

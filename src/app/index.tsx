@@ -2,7 +2,7 @@ import DashboardHeader from "@/components/DashboardHeader";
 import PerformedExerciseCard from "@/components/PerformedExerciseCard";
 import { theme } from "@/design/theme";
 import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
-import { useCurrentDay } from "@/hooks/CurrentDayProvider";
+import { useGlobalContext } from "@/hooks/GlobalProvider";
 import { useGetAllExercises } from "@/services/exerciseService";
 import { useGetSession } from "@/services/sessionService";
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
@@ -16,7 +16,7 @@ export default function Index() {
   const isFocused = useIsFocused();
   const listRef = useRef<FlatList<PerformedExercise>>(null);
   const listSize = useRef({ height: 0, contentHeight: 0 });
-  const { currentDay } = useCurrentDay();
+  const { currentDay } = useGlobalContext();
   const insets = useSafeAreaInsets();
   const localDate = currentDay.format("YYYY-MM-DD");
   const { data: session, isLoading } = useGetSession(localDate);

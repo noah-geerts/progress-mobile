@@ -1,7 +1,7 @@
 import FloatingModal from "@/design/components/FloatingModal";
 import { theme } from "@/design/theme";
 import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
-import { useCurrentDay } from "@/hooks/CurrentDayProvider";
+import { useGlobalContext } from "@/hooks/GlobalProvider";
 import { useDeletePE } from "@/services/performedExerciseService";
 import { useCreateSet } from "@/services/setService";
 import { Ellipsis, Plus, Trash2 } from "lucide-react-native";
@@ -16,7 +16,7 @@ type PerformedExerciseMenuProps = {
 export default function PerformedExerciseMenu({ performedExercise, onAddSet }: PerformedExerciseMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-  const { currentDay } = useCurrentDay();
+  const { currentDay } = useGlobalContext();
   const localDate = currentDay.format("YYYY-MM-DD");
   const exerciseName = performedExercise.exercise.name;
   const { mutate: createSet } = useCreateSet(localDate, exerciseName);

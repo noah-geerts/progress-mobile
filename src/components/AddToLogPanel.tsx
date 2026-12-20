@@ -6,10 +6,10 @@ import { X } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { usePanel } from "../design/hooks/PanelProvider";
-import { useCurrentDay } from "../hooks/CurrentDayProvider";
+import { useGlobalContext } from "../hooks/GlobalProvider";
 
 export default function AddToLogPanel() {
-  const { currentDay } = useCurrentDay();
+  const { currentDay } = useGlobalContext();
   const { close } = usePanel();
   const router = useRouter();
 
@@ -36,6 +36,7 @@ export default function AddToLogPanel() {
       hide.remove();
     };
   }, []);
+
   function handleChooseExercise(exerciseId: string) {
     if (!exerciseId || addToLog.isPending) return;
     addToLog.mutate({ exerciseId });

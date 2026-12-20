@@ -1,9 +1,9 @@
 import SwipeToDelete from "@/design/components/SwipeToDelete";
 import { theme } from "@/design/theme";
 import type { PerformedSet } from "@/domain/PerformedSet/PerformedSet";
-import { useCurrentDay } from "@/hooks/CurrentDayProvider";
+import { useGlobalContext } from "@/hooks/GlobalProvider";
 import { useDeleteSet, useUpdateSet } from "@/services/setService";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 type PerformedSetRowProps = {
@@ -11,14 +11,41 @@ type PerformedSetRowProps = {
 };
 
 export default function PerformedSetRow({ set }: PerformedSetRowProps) {
-  const { currentDay } = useCurrentDay();
+  const { currentDay, automaticSetId } = useGlobalContext();
+  const weightInput = useRef<TextInput>(null);
   const { mutate: updateSet } = useUpdateSet(set.id, currentDay.format("YYYY-MM-DD"));
   const { mutateAsync: deleteSet } = useDeleteSet(set.id, currentDay.format("YYYY-MM-DD"));
 
   const [draftWeight, setDraftWeight] = useState<string | null>(null);
   const [draftReps, setDraftReps] = useState<string | null>(null);
+  const focusedInput = useRef<string | null>(null);
 
-  function handleBlur() {
+  useEffect(() => {
+    if (automaticSetId.current === set.id && weightInput.current) {
+      automaticSetId.current = null;
+      weightInput.current.focus();
+    }
+  }, [automaticSetId, set.id]);
+
+  function handleFocus(input: string) {
+    focusedInput.current = input;
+  }
+
+  function handleBlur(input: string) {
+    if (focusedInput.current !== input) return;
+
+    focusedInput.current = null;
+
+    setTimeout(() => {
+      if (focusedInput.current === null) {
+        handleNeitherFocused();
+      }
+    }, 0);
+  }
+
+  function handleNeitherFocused() {
+    if (draftWeight === null && draftReps === null) return;
+
     const weight = draftWeight?.trim() ? Number(draftWeight.replace(",", ".")) : set.weight;
     const reps = draftReps === null ? set.reps : Number(draftReps.replace(",", "."));
 
@@ -38,12 +65,17 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
         <View style={[styles.metric, styles.weightMetric]}>
           <Text style={styles.label}>weight</Text>
           <TextInput
+            ref={weightInput}
             accessibilityLabel={"weight"}
             value={draftWeight ?? String(set.weight)}
             onChangeText={setDraftWeight}
             keyboardType="decimal-pad"
             style={styles.input}
-            onBlur={handleBlur}
+            onBlur={() => handleBlur("first")}
+            onFocus={() => {
+              setDraftWeight("");
+              handleFocus("first");
+            }}
           />
         </View>
         <View style={styles.metric}>
@@ -54,7 +86,11 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
             onChangeText={setDraftReps}
             keyboardType="number-pad"
             style={styles.input}
-            onBlur={handleBlur}
+            onBlur={() => handleBlur("second")}
+            onFocus={() => {
+              setDraftReps("");
+              handleFocus("second");
+            }}
           />
         </View>
       </View>
