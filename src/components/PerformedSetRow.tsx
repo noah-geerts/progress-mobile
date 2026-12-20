@@ -1,11 +1,10 @@
-import { useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import SwipeToDelete from "@/design/components/SwipeToDelete";
 import { theme } from "@/design/theme";
 import type { PerformedSet } from "@/domain/PerformedSet/PerformedSet";
 import { useCurrentDay } from "@/hooks/CurrentDayProvider";
 import { useDeleteSet, useUpdateSet } from "@/services/setService";
-import SwipeToDelete from "@/design/components/SwipeToDelete";
-import { TextInput } from "react-native";
+import { useState } from "react";
+import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
 
 type PerformedSetRowProps = {
   set: PerformedSet;
@@ -26,21 +25,19 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
     if (Number.isNaN(weightValue)) {
       setWeight(String(set.weight));
       weightValue = set.weight;
-    } else {
-      setWeight(String(weightValue)); // normalize the text input to what gets sent to the backend
     }
 
-    if (Number.isNaN(repsValue) || !Number.isInteger(repsValue) || repsValue === 0) {
+    if (Number.isNaN(repsValue) || !Number.isInteger(repsValue) || repsValue <= 0) {
       setReps(String(set.reps));
       repsValue = set.reps;
-    } else {
-      setReps(String(repsValue)); // normalize the text input to what gets sent to the backend
     }
 
     updateSet(
       { reps: repsValue, weight: weightValue },
       {
-        onError: () => Alert.alert("set failed to save"),
+        onError: () => {
+          Alert.alert("Failed to update set");
+        },
       },
     );
   }
@@ -51,7 +48,15 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
   }
 
   return (
-    <SwipeToDelete onDelete={() => deleteSet()} onDeleteError={() => Alert.alert("set failed to delete")}>
+    <SwipeToDelete
+      onDelete={() =>
+        deleteSet(undefined, {
+          onError: () => {
+            Alert.alert("Failed to delete set");
+          },
+        })
+      }
+    >
       <View style={styles.row}>
         <View style={[styles.metric, styles.weightMetric]}>
           <Text style={styles.label}>weight</Text>

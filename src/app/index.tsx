@@ -1,13 +1,14 @@
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import DashboardHeader from "@/components/DashboardHeader";
 import PerformedExerciseCard from "@/components/PerformedExerciseCard";
 import { theme } from "@/design/theme";
-import { useGetSession } from "@/services/sessionService";
-import { useCurrentDay } from "@/hooks/CurrentDayProvider";
-import { useEffect, useEffectEvent, useRef } from "react";
-import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
+import { useCurrentDay } from "@/hooks/CurrentDayProvider";
+import { useGetAllExercises } from "@/services/exerciseService";
+import { useGetSession } from "@/services/sessionService";
+import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
+import { useRef } from "react";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Index() {
   const { scrollToBottom } = useLocalSearchParams<{ scrollToBottom?: string }>();
@@ -22,6 +23,9 @@ export default function Index() {
   const topBuffer = insets.top + 40;
   const bottomBuffer = insets.bottom + 50;
 
+  const exercises = useGetAllExercises(); // TODO: remove this once I have an exercise page and actual logic for fetching/modifying exercises.
+  // This just so all the existing exercises are in my cache so I can display the correct cached one when I eagerly create a PE
+
   useFocusEffect(() => {
     if (scrollToBottom === "true") {
       router.setParams({ scrollToBottom: undefined });
@@ -31,8 +35,8 @@ export default function Index() {
 
   function delayedScrollToListBottom() {
     setTimeout(() => {
-        scrollToListBottom();
-      }, 200)
+      scrollToListBottom();
+    }, 200);
   }
 
   function scrollToListBottom() {
@@ -67,7 +71,7 @@ export default function Index() {
             renderItem={({ item, index }) => (
               <>
                 {index !== 0 && <View style={styles.divider}></View>}
-                <PerformedExerciseCard performedExercise={item} onAddSet={delayedScrollToListBottom}/>
+                <PerformedExerciseCard performedExercise={item} onAddSet={delayedScrollToListBottom} />
               </>
             )}
             contentContainerStyle={[styles.content, { paddingTop: topBuffer, paddingBottom: bottomBuffer }]}

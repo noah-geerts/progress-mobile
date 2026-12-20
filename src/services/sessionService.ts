@@ -1,14 +1,8 @@
-import { useAuth0 } from "react-native-auth0";
-import {
-  useMutation,
-  useQueries,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
 import { useApi } from "@/hooks/ApiProvider";
-import axios, { AxiosError } from "axios";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AxiosError } from "axios";
+import { useAuth0 } from "react-native-auth0";
 import type { Session } from "../domain/Session/Session";
-import type { SessionRequestDto } from "../domain/Session/SessionRequestDto";
 
 export const useGetSession = (localDate: string) => {
   const { user } = useAuth0();
@@ -50,85 +44,11 @@ export const useGetMonthlySessions = (localDate: string) => {
     select: (data) => {
       // Optionally set individual session cache entries when data is selected
       data.forEach((session) => {
-        queryClient.setQueryData(
-          ["sessions", user?.sub, session.date],
-          session
-        );
+        queryClient.setQueryData(["sessions", user?.sub, session.date], session);
       });
       return data;
     },
   });
 
   return query;
-};
-
-// localDate is passed to the hook rather than in mutate() because the query key depends on it as well as the path for the
-// query url. If it was just data (body or query param), it would be better for it to live in the mutate() parameter
-export const useCreateSession = (localDate: string) => {
-  // Use auth, api, and tanstack query contexts
-  const { user } = useAuth0();
-  const api = useApi();
-  const queryClient = useQueryClient();
-
-  // Define mutation function
-  const createSession = (
-    body: SessionRequestDto // mutationFn parameters are expected in mutate and mutateAsync and are passed to the mutationFn
-  ) =>
-    api
-      .post<Session>("sessions/" + localDate, body)
-      .then((response) => response.data); // must return a promise that resolves to data
-
-  // Return tanstack mutation hook
-  return useMutation<Session, AxiosError, SessionRequestDto>({
-    mutationFn: createSession,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["sessions", user?.sub, localDate],
-      });
-    },
-  });
-};
-
-export const useUpdateSession = (localDate: string) => {
-  // Use auth, api, and tanstack query contexts
-  const { user } = useAuth0();
-  const api = useApi();
-  const queryClient = useQueryClient();
-
-  // Define mutation function
-  const updateSession = (body: SessionRequestDto) =>
-    api
-      .patch<Session>("sessions/" + localDate, body)
-      .then((response) => response.data);
-
-  // Return tanstack mutation hook
-  return useMutation<Session, AxiosError, SessionRequestDto>({
-    mutationFn: updateSession,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["sessions", user?.sub, localDate],
-      });
-    },
-  });
-};
-
-export const useDeleteSession = (localDate: string) => {
-  // Use auth, api, and tanstack query contexts
-  const { user } = useAuth0();
-  const api = useApi();
-  const queryClient = useQueryClient();
-
-  // Define mutation function
-  const deleteSession = () =>
-    api.delete<void>("sessions/" + localDate).then(() => {});
-
-  // Return tanstack mutation hook
-  return useMutation<void, AxiosError>({
-    mutationFn: deleteSession,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["sessions", user?.sub, localDate],
-      });
-    },
-  });
 };

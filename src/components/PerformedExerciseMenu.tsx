@@ -1,12 +1,12 @@
+import FloatingModal from "@/design/components/FloatingModal";
+import { theme } from "@/design/theme";
+import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
+import { useCurrentDay } from "@/hooks/CurrentDayProvider";
+import { useDeletePE } from "@/services/performedExerciseService";
+import { useCreateSet } from "@/services/setService";
+import { Ellipsis, Plus, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text } from "react-native";
-import { Ellipsis, Plus, Trash2 } from "lucide-react-native";
-import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
-import { theme } from "@/design/theme";
-import FloatingModal from "@/design/components/FloatingModal";
-import { useCurrentDay } from "@/hooks/CurrentDayProvider";
-import { useCreateSet } from "@/services/setService";
-import { useDeletePE } from "@/services/performedExerciseService";
 
 type PerformedExerciseMenuProps = {
   performedExercise: PerformedExercise;
@@ -27,10 +27,9 @@ export default function PerformedExerciseMenu({ performedExercise, onAddSet }: P
 
   function deleteExercise() {
     if (isExerciseDeletionPending) return;
-
     deletePE(undefined, {
       onError: () => {
-        Alert.alert("Exercise failed to delete");
+        Alert.alert("Failed to delete exercise " + performedExercise.exercise.name);
       },
     });
   }
@@ -43,13 +42,12 @@ export default function PerformedExerciseMenu({ performedExercise, onAddSet }: P
     createSet(
       { performedExerciseId: performedExercise.id, position: lastPosition + 1, reps: 1, weight: 0 },
       {
-        onError: (error) => {
-          Alert.alert("Set failed to create");
-          console.log(error);
-        },
         onSuccess: () => {
           onAddSet();
-        }
+        },
+        onError: () => {
+          Alert.alert("Failed to create set on " + performedExercise.exercise.name);
+        },
       },
     );
   }

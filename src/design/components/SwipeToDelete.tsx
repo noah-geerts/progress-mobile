@@ -1,6 +1,7 @@
+import { theme } from "@/design/theme";
+import { Trash2 } from "lucide-react-native";
 import { useRef, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Trash2 } from "lucide-react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
@@ -11,12 +12,10 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { theme } from "@/design/theme";
 
 type SwipeToDeleteProps = {
   children: ReactNode;
   onDelete: () => Promise<unknown>;
-  onDeleteError: () => void;
 };
 
 const REVEAL_THRESHOLD = 0.2;
@@ -25,7 +24,7 @@ const ACTION_PADDING = 16;
 const ACTION_GAP = 8;
 const SETTLE_ANIMATION = { damping: 24, stiffness: 260, overshootClamping: true };
 
-export default function SwipeToDelete({ children, onDelete, onDeleteError }: SwipeToDeleteProps) {
+export default function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
   const [isRevealed, setIsRevealed] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteRequested = useRef(false);
@@ -66,7 +65,6 @@ export default function SwipeToDelete({ children, onDelete, onDeleteError }: Swi
       deleteRequested.current = false;
       setIsRevealed(false);
       setIsDeleting(false);
-      onDeleteError();
     }
   }
 

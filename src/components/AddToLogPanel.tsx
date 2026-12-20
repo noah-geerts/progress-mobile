@@ -1,14 +1,12 @@
-import { useEffect, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
-import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, Text, View } from "react-native";
 import { theme } from "@/design/theme";
 import { useGetAllExercises } from "@/services/exerciseService";
-import { useCreatePE } from "@/services/performedExerciseService";
-import { useCreateSession, useGetSession } from "@/services/sessionService";
-import { useCurrentDay } from "../hooks/CurrentDayProvider";
-import { usePanel } from "../design/hooks/PanelProvider";
+import { useAddToLog } from "@/services/performedExerciseService";
+import { useRouter } from "expo-router";
 import { X } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { usePanel } from "../design/hooks/PanelProvider";
+import { useCurrentDay } from "../hooks/CurrentDayProvider";
 
 export default function AddToLogPanel() {
   const { currentDay } = useCurrentDay();
@@ -19,11 +17,9 @@ export default function AddToLogPanel() {
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const exercises = useGetAllExercises();
-  const session = useGetSession(currentDay.format("YYYY-MM-DD"));
-  const { mutateAsync: createSession } = useCreateSession(currentDay.format("YYYY-MM-DD"));
-  const { mutateAsync: createPE } = useCreatePE(currentDay.format("YYYY-MM-DD"));
 
   const localDate = currentDay.format("YYYY-MM-DD");
+  const addToLog = useAddToLog(localDate);
   const filteredExercises = exercises.data?.filter((exercise) => exercise.name.toLowerCase().includes(query.toLowerCase())) ?? [];
 
   useEffect(() => {
@@ -40,38 +36,20 @@ export default function AddToLogPanel() {
       hide.remove();
     };
   }, []);
-
-  const addToLog = useMutation({
-    mutationFn: async (selectedExerciseId: string) => {
-      const result = await session.refetch();
-      if (result.error && result.error.response?.status !== 404) {
-        throw result.error;
-      }
-
-      const targetSession = result.error?.response?.status === 404 ? await createSession({ name: localDate }) : result.data;
-
-      if (!targetSession) {
-        throw new Error("Session could not be loaded");
-      }
-
-      const performedExercises = targetSession.performedExercises ?? [];
-      const lastExercise = performedExercises[performedExercises.length - 1];
-      await createPE({
-        exerciseId: selectedExerciseId,
-        sessionId: targetSession.id,
-        position: lastExercise ? lastExercise.position + 1 : 0,
-      });
-    },
-  });
-
   function handleChooseExercise(exerciseId: string) {
     if (!exerciseId || addToLog.isPending) return;
-    addToLog.mutate(exerciseId, {
-      onSuccess: () => {
-        close();
-        router.navigate({ pathname: "/", params: { scrollToBottom: "true" } });
+    addToLog.mutate(
+      { exerciseId },
+      {
+        onSuccess: () => {
+          close();
+          router.navigate({ pathname: "/", params: { scrollToBottom: "true" } });
+        },
+        onError: () => {
+          Alert.alert("Failed to add performed exercise to log");
+        },
       },
-    });
+    );
   }
 
   return (
@@ -118,7 +96,7 @@ const styles = StyleSheet.create({
     paddingLeft: 12,
     paddingRight: 12,
     marginLeft: 16,
-    marginRight: 16
+    marginRight: 16,
   },
   searchInput: {
     flex: 1,
@@ -149,6 +127,6 @@ const styles = StyleSheet.create({
   exerciseName: {
     fontSize: 14,
     paddingTop: 12,
-    paddingBottom: 12
+    paddingBottom: 12,
   },
 });
