@@ -8,21 +8,21 @@ export const useGetSession = (localDate: string) => {
   const { user } = useAuth0();
   const api = useApi();
 
-  const getSession = async (): Promise<Session> => {
-    const response = await api.get<Session>("sessions/" + localDate);
-    return response.data;
+  const getSession = async (): Promise<Session | null> => {
+    try {
+      const response = await api.get<Session>("sessions/" + localDate);
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response?.status === 404) return null;
+      throw error;
+    }
   };
 
-  return useQuery<Session, AxiosError>({
+  return useQuery<Session | null, AxiosError>({
     queryKey: ["sessions", user?.sub, localDate],
     queryFn: getSession,
     enabled: !!user,
-    retry: (failureCount, error) => {
-      // Don't retry on 404 - it means the session doesn't exist
-      if (error.response?.status === 404) return false;
-      // Retry other errors up to 3 times
-      return failureCount < 3;
-    },
+    retry: 3,
   });
 };
 

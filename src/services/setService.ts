@@ -4,6 +4,7 @@ import { useMutation, type UseMutateAsyncFunction, type UseMutateFunction } from
 import { AxiosError } from "axios";
 import { randomUUID } from "expo-crypto";
 import { useCallback } from "react";
+import { Alert } from "react-native";
 import { useAuth0 } from "react-native-auth0";
 import type { CreateSetDto } from "../domain/PerformedSet/CreatePerformedSetDto";
 import type { PerformedSet } from "../domain/PerformedSet/PerformedSet";
@@ -12,7 +13,7 @@ import type { UpdateSetDto } from "../domain/PerformedSet/UpdatePerformedSetDto"
 type CreateSetVariables = CreateSetDto & { id: string };
 
 /** Accepts a body via mutate/mutateAsync and generates a shared ID for the optimistic set and PUT request. */
-export const useCreateSet = (sessionLocalDate: string) => {
+export const useCreateSet = (sessionLocalDate: string, exerciseName: string) => {
   // Use auth, api, and tanstack query contexts
   const { user } = useAuth0();
   const api = useApi();
@@ -23,6 +24,7 @@ export const useCreateSet = (sessionLocalDate: string) => {
 
   const mutation = useMutation<PerformedSet, AxiosError, CreateSetVariables>({
     mutationFn: createSet,
+    onError: () => Alert.alert("Failed to create set on " + exerciseName),
     onMutate: async (newSet, context) => {
       await context.client.cancelQueries({ queryKey: sessionKey });
       const optimisticSet: PerformedSet = {
@@ -31,7 +33,7 @@ export const useCreateSet = (sessionLocalDate: string) => {
         reps: newSet.reps,
         weight: newSet.weight,
       };
-      context.client.setQueryData<Session>(
+      context.client.setQueryData<Session | null>(
         sessionKey,
         (existingSession) =>
           existingSession && {
@@ -77,13 +79,14 @@ export const useUpdateSet = (id: string, sessionLocalDate: string) => {
   // Return tanstack query hook
   return useMutation<PerformedSet, AxiosError, UpdateSetDto, { previousSet: PerformedSet | undefined }>({
     mutationFn: updateSet,
+    onError: () => Alert.alert("Failed to update set"),
     onMutate: async (updateSetDto, context) => {
       await context.client.cancelQueries({ queryKey: sessionKey });
       const previousSet = context.client
-        .getQueryData<Session>(sessionKey)
+        .getQueryData<Session | null>(sessionKey)
         ?.performedExercises.flatMap((performedExercise) => performedExercise.sets)
         .find((set) => set.id === id);
-      context.client.setQueryData<Session>(
+      context.client.setQueryData<Session | null>(
         sessionKey,
         (existingSession) =>
           existingSession && {
@@ -122,14 +125,15 @@ export const useDeleteSet = (id: string, sessionLocalDate: string) => {
   // Return tanstack query hook
   return useMutation<void, AxiosError, void, { previousSet: PerformedSet | undefined; performedExerciseId: string | undefined }>({
     mutationFn: deleteSet,
+    onError: () => Alert.alert("Failed to delete set"),
     onMutate: async (_variables, context) => {
       await context.client.cancelQueries({ queryKey: sessionKey });
       const performedExercise = context.client
-        .getQueryData<Session>(sessionKey)
+        .getQueryData<Session | null>(sessionKey)
         ?.performedExercises.find((exercise) => exercise.sets.some((set) => set.id === id));
       const previousSet = performedExercise?.sets.find((set) => set.id === id);
 
-      context.client.setQueryData<Session>(
+      context.client.setQueryData<Session | null>(
         sessionKey,
         (existingSession) =>
           existingSession && {

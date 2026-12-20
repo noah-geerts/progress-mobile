@@ -4,7 +4,7 @@ import type { PerformedSet } from "@/domain/PerformedSet/PerformedSet";
 import { useCurrentDay } from "@/hooks/CurrentDayProvider";
 import { useDeleteSet, useUpdateSet } from "@/services/setService";
 import { useState } from "react";
-import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
 type PerformedSetRowProps = {
   set: PerformedSet;
@@ -12,8 +12,8 @@ type PerformedSetRowProps = {
 
 export default function PerformedSetRow({ set }: PerformedSetRowProps) {
   const { currentDay } = useCurrentDay();
-  const { mutateAsync: updateSet } = useUpdateSet(set.id, currentDay.format("YYYY-MM-DD"));
-  const { mutateAsync: deleteSet } = useDeleteSet(set.id, currentDay.format("YYYY-MM-DD"));
+  const { mutate: updateSet } = useUpdateSet(set.id, currentDay.format("YYYY-MM-DD"));
+  const { mutate: deleteSet } = useDeleteSet(set.id, currentDay.format("YYYY-MM-DD"));
 
   const [weight, setWeight] = useState(String(set.weight));
   const [reps, setReps] = useState(String(set.reps));
@@ -23,23 +23,14 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
     let repsValue = parseNumber(reps);
 
     if (Number.isNaN(weightValue)) {
-      setWeight(String(set.weight));
       weightValue = set.weight;
     }
 
     if (Number.isNaN(repsValue) || !Number.isInteger(repsValue) || repsValue <= 0) {
-      setReps(String(set.reps));
       repsValue = set.reps;
     }
 
-    updateSet(
-      { reps: repsValue, weight: weightValue },
-      {
-        onError: () => {
-          Alert.alert("Failed to update set");
-        },
-      },
-    );
+    updateSet({ reps: repsValue, weight: weightValue });
   }
 
   function parseNumber(number: string) {
@@ -48,15 +39,7 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
   }
 
   return (
-    <SwipeToDelete
-      onDelete={() =>
-        deleteSet(undefined, {
-          onError: () => {
-            Alert.alert("Failed to delete set");
-          },
-        })
-      }
-    >
+    <SwipeToDelete onDelete={() => deleteSet()}>
       <View style={styles.row}>
         <View style={[styles.metric, styles.weightMetric]}>
           <Text style={styles.label}>weight</Text>

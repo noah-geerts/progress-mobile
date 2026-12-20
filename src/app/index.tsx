@@ -53,7 +53,7 @@ export default function Index() {
       <DashboardHeader />
       {isLoading ? (
         <ActivityIndicator accessibilityLabel="Loading session" color={theme.primaryColor} style={{ marginTop: topBuffer }} />
-      ) : session === undefined ? (
+      ) : session == null ? (
         <Text style={[styles.statusText, { marginTop: topBuffer }]}>no session</Text>
       ) : (
         <KeyboardAvoidingView style={styles.container} behavior="padding">

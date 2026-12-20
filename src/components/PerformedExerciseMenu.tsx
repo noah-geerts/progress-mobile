@@ -6,7 +6,7 @@ import { useDeletePE } from "@/services/performedExerciseService";
 import { useCreateSet } from "@/services/setService";
 import { Ellipsis, Plus, Trash2 } from "lucide-react-native";
 import { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
 
 type PerformedExerciseMenuProps = {
   performedExercise: PerformedExercise;
@@ -17,8 +17,10 @@ export default function PerformedExerciseMenu({ performedExercise, onAddSet }: P
   const [isOpen, setIsOpen] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const { currentDay } = useCurrentDay();
-  const { mutate: createSet, isPending: isSetCreationPending } = useCreateSet(currentDay.format("YYYY-MM-DD"));
-  const { mutate: deletePE, isPending: isExerciseDeletionPending } = useDeletePE(performedExercise.id, currentDay.format("YYYY-MM-DD"));
+  const localDate = currentDay.format("YYYY-MM-DD");
+  const exerciseName = performedExercise.exercise.name;
+  const { mutate: createSet } = useCreateSet(localDate, exerciseName);
+  const { mutate: deletePE } = useDeletePE(performedExercise.id, localDate, exerciseName);
 
   function close() {
     setIsOpen(false);
@@ -26,30 +28,14 @@ export default function PerformedExerciseMenu({ performedExercise, onAddSet }: P
   }
 
   function deleteExercise() {
-    if (isExerciseDeletionPending) return;
-    deletePE(undefined, {
-      onError: () => {
-        Alert.alert("Failed to delete exercise " + performedExercise.exercise.name);
-      },
-    });
+    deletePE();
   }
 
   function addSet() {
-    if (isSetCreationPending) return;
-
     const lastPosition = performedExercise.sets.reduce((position, set) => Math.max(position, set.position), -1);
 
-    createSet(
-      { performedExerciseId: performedExercise.id, position: lastPosition + 1, reps: 1, weight: 0 },
-      {
-        onSuccess: () => {
-          onAddSet();
-        },
-        onError: () => {
-          Alert.alert("Failed to create set on " + performedExercise.exercise.name);
-        },
-      },
-    );
+    createSet({ performedExerciseId: performedExercise.id, position: lastPosition + 1, reps: 1, weight: 0 });
+    onAddSet();
   }
 
   return (

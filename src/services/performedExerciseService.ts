@@ -4,12 +4,13 @@ import { UseMutateAsyncFunction, UseMutateFunction, useMutation } from "@tanstac
 import { AxiosError } from "axios";
 import { randomUUID } from "expo-crypto";
 import { useCallback } from "react";
+import { Alert } from "react-native";
 import { useAuth0 } from "react-native-auth0";
 import type { Exercise } from "../domain/Exercise/Exercise";
 import type { PerformedExercise } from "../domain/PerformedExercise/PerformedExercise";
 import type { Session } from "../domain/Session/Session";
 
-export const useDeletePE = (id: string, sessionLocalDate: string) => {
+export const useDeletePE = (id: string, sessionLocalDate: string, exerciseName: string) => {
   // Consume api, auth, and queryClient contexts
   const { user } = useAuth0();
   const api = useApi();
@@ -21,11 +22,12 @@ export const useDeletePE = (id: string, sessionLocalDate: string) => {
   // Return useMutation hook
   return useMutation<void, AxiosError, void, { previousPE: PerformedExercise | undefined }>({
     mutationFn: deletePE,
+    onError: () => Alert.alert("Failed to delete exercise " + exerciseName),
     onMutate: async (_variables, context) => {
       await context.client.cancelQueries({ queryKey: sessionKey });
-      const previousPE = context.client.getQueryData<Session>(sessionKey)?.performedExercises.find((exercise) => exercise.id === id);
+      const previousPE = context.client.getQueryData<Session | null>(sessionKey)?.performedExercises.find((exercise) => exercise.id === id);
 
-      context.client.setQueryData<Session>(
+      context.client.setQueryData<Session | null>(
         sessionKey,
         (existingSession) =>
           existingSession && {
@@ -83,6 +85,7 @@ export const useAddToLog = (sessionLocalDate: string) => {
   };
   const mutation = useMutation<PerformedExercise, AxiosError, AddToLogVariables>({
     mutationFn: addToLog,
+    onError: () => Alert.alert("Failed to add performed exercise to log"),
     onMutate: async (variables, context) => {
       await context.client.cancelQueries({ queryKey: sessionKey });
 
@@ -93,7 +96,7 @@ export const useAddToLog = (sessionLocalDate: string) => {
         throw new Error("The exerciseId didn't exist in the cache when trying to add a PE to the log");
       }
 
-      context.client.setQueryData<Session>(sessionKey, (existingSession) => {
+      context.client.setQueryData<Session | null>(sessionKey, (existingSession) => {
         const session: Session = existingSession ?? {
           id: variables.id,
           date: sessionLocalDate,

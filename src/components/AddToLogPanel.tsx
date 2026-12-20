@@ -4,7 +4,7 @@ import { useAddToLog } from "@/services/performedExerciseService";
 import { useRouter } from "expo-router";
 import { X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { usePanel } from "../design/hooks/PanelProvider";
 import { useCurrentDay } from "../hooks/CurrentDayProvider";
 
@@ -38,18 +38,9 @@ export default function AddToLogPanel() {
   }, []);
   function handleChooseExercise(exerciseId: string) {
     if (!exerciseId || addToLog.isPending) return;
-    addToLog.mutate(
-      { exerciseId },
-      {
-        onSuccess: () => {
-          close();
-          router.navigate({ pathname: "/", params: { scrollToBottom: "true" } });
-        },
-        onError: () => {
-          Alert.alert("Failed to add performed exercise to log");
-        },
-      },
-    );
+    addToLog.mutate({ exerciseId });
+    close();
+    router.navigate({ pathname: "/", params: { scrollToBottom: "true" } });
   }
 
   return (
