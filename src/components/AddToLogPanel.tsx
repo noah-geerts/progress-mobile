@@ -61,7 +61,7 @@ export default function AddToLogPanel() {
         {filteredExercises.map((exercise, index) => (
           <Pressable
             onPress={() => handleChooseExercise(exercise.id)}
-            id={exercise.id}
+            key={exercise.id}
             style={({ pressed }) => [styles.exercise, pressed && styles.exercisePressed]}
           >
             <Text style={[styles.exerciseName, index > 0 && styles.exerciseBorder]}>{exercise.name}</Text>

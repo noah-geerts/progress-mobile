@@ -22,8 +22,10 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
     const weight = draftWeight?.trim() ? Number(draftWeight.replace(",", ".")) : set.weight;
     const reps = draftReps === null ? set.reps : Number(draftReps.replace(",", "."));
 
-    setDraftWeight(null);
-    setDraftReps(null);
+    setTimeout(() => {
+      setDraftWeight(null);
+      setDraftReps(null);
+    }, 50);
     updateSet({
       weight: Number.isFinite(weight) ? weight : set.weight,
       reps: Number.isInteger(reps) && reps > 0 ? reps : set.reps,
