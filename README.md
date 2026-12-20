@@ -10,7 +10,11 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
-2. Start the app
+2. Set up .env.local:
+
+- EXPO_PUBLIC_API_URL: set this to the url of your local development backend
+
+3. Start the app
 
    ```bash
    npx expo start

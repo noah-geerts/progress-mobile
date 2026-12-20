@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text } from "react-native";
-import { Ellipsis, Plus, Trash2 } from "lucide-react-native";
-import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
-import { theme } from "@/design/theme";
 import FloatingModal from "@/design/components/FloatingModal";
+import { theme } from "@/design/theme";
+import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
 import { useCurrentDay } from "@/hooks/CurrentDayProvider";
-import { useCreateSet } from "@/services/setService";
 import { useDeletePE } from "@/services/performedExerciseService";
+import { useCreateSet } from "@/services/setService";
+import { Ellipsis, Plus, Trash2 } from "lucide-react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text } from "react-native";
 
 type PerformedExerciseMenuProps = {
   performedExercise: PerformedExercise;
@@ -17,8 +17,10 @@ export default function PerformedExerciseMenu({ performedExercise, onAddSet }: P
   const [isOpen, setIsOpen] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const { currentDay } = useCurrentDay();
-  const { mutate: createSet, isPending: isSetCreationPending } = useCreateSet(currentDay.format("YYYY-MM-DD"));
-  const { mutate: deletePE, isPending: isExerciseDeletionPending } = useDeletePE(performedExercise.id, currentDay.format("YYYY-MM-DD"));
+  const localDate = currentDay.format("YYYY-MM-DD");
+  const exerciseName = performedExercise.exercise.name;
+  const { mutate: createSet } = useCreateSet(localDate, exerciseName);
+  const { mutate: deletePE } = useDeletePE(performedExercise.id, localDate, exerciseName);
 
   function close() {
     setIsOpen(false);
@@ -26,32 +28,14 @@ export default function PerformedExerciseMenu({ performedExercise, onAddSet }: P
   }
 
   function deleteExercise() {
-    if (isExerciseDeletionPending) return;
-
-    deletePE(undefined, {
-      onError: () => {
-        Alert.alert("Exercise failed to delete");
-      },
-    });
+    deletePE();
   }
 
   function addSet() {
-    if (isSetCreationPending) return;
-
     const lastPosition = performedExercise.sets.reduce((position, set) => Math.max(position, set.position), -1);
 
-    createSet(
-      { performedExerciseId: performedExercise.id, position: lastPosition + 1, reps: 1, weight: 0 },
-      {
-        onError: (error) => {
-          Alert.alert("Set failed to create");
-          console.log(error);
-        },
-        onSuccess: () => {
-          onAddSet();
-        }
-      },
-    );
+    createSet({ performedExerciseId: performedExercise.id, position: lastPosition + 1, reps: 1, weight: 0 });
+    onAddSet();
   }
 
   return (

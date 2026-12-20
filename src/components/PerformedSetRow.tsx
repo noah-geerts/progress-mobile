@@ -1,11 +1,10 @@
-import { useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import SwipeToDelete from "@/design/components/SwipeToDelete";
 import { theme } from "@/design/theme";
 import type { PerformedSet } from "@/domain/PerformedSet/PerformedSet";
 import { useCurrentDay } from "@/hooks/CurrentDayProvider";
 import { useDeleteSet, useUpdateSet } from "@/services/setService";
-import SwipeToDelete from "@/design/components/SwipeToDelete";
-import { TextInput } from "react-native";
+import { useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
 type PerformedSetRowProps = {
   set: PerformedSet;
@@ -13,52 +12,33 @@ type PerformedSetRowProps = {
 
 export default function PerformedSetRow({ set }: PerformedSetRowProps) {
   const { currentDay } = useCurrentDay();
-  const { mutateAsync: updateSet } = useUpdateSet(set.id, currentDay.format("YYYY-MM-DD"));
+  const { mutate: updateSet } = useUpdateSet(set.id, currentDay.format("YYYY-MM-DD"));
   const { mutateAsync: deleteSet } = useDeleteSet(set.id, currentDay.format("YYYY-MM-DD"));
 
-  const [weight, setWeight] = useState(String(set.weight));
-  const [reps, setReps] = useState(String(set.reps));
+  const [draftWeight, setDraftWeight] = useState<string | null>(null);
+  const [draftReps, setDraftReps] = useState<string | null>(null);
 
   function handleBlur() {
-    let weightValue = parseNumber(weight);
-    let repsValue = parseNumber(reps);
+    const weight = draftWeight?.trim() ? Number(draftWeight.replace(",", ".")) : set.weight;
+    const reps = draftReps === null ? set.reps : Number(draftReps.replace(",", "."));
 
-    if (Number.isNaN(weightValue)) {
-      setWeight(String(set.weight));
-      weightValue = set.weight;
-    } else {
-      setWeight(String(weightValue)); // normalize the text input to what gets sent to the backend
-    }
-
-    if (Number.isNaN(repsValue) || !Number.isInteger(repsValue) || repsValue === 0) {
-      setReps(String(set.reps));
-      repsValue = set.reps;
-    } else {
-      setReps(String(repsValue)); // normalize the text input to what gets sent to the backend
-    }
-
-    updateSet(
-      { reps: repsValue, weight: weightValue },
-      {
-        onError: () => Alert.alert("set failed to save"),
-      },
-    );
-  }
-
-  function parseNumber(number: string) {
-    number = number.replace(",", ".");
-    return Number(number);
+    setDraftWeight(null);
+    setDraftReps(null);
+    updateSet({
+      weight: Number.isFinite(weight) ? weight : set.weight,
+      reps: Number.isInteger(reps) && reps > 0 ? reps : set.reps,
+    });
   }
 
   return (
-    <SwipeToDelete onDelete={() => deleteSet()} onDeleteError={() => Alert.alert("set failed to delete")}>
+    <SwipeToDelete onDelete={() => deleteSet()}>
       <View style={styles.row}>
         <View style={[styles.metric, styles.weightMetric]}>
           <Text style={styles.label}>weight</Text>
           <TextInput
             accessibilityLabel={"weight"}
-            value={weight}
-            onChangeText={(s) => setWeight(s)}
+            value={draftWeight ?? String(set.weight)}
+            onChangeText={setDraftWeight}
             keyboardType="decimal-pad"
             style={styles.input}
             onBlur={handleBlur}
@@ -68,8 +48,8 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
           <Text style={styles.label}>reps</Text>
           <TextInput
             accessibilityLabel={"reps"}
-            value={reps}
-            onChangeText={(s) => setReps(s)}
+            value={draftReps ?? String(set.reps)}
+            onChangeText={setDraftReps}
             keyboardType="number-pad"
             style={styles.input}
             onBlur={handleBlur}
