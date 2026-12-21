@@ -1,5 +1,6 @@
 import type { Session } from "@/domain/Session/Session";
 import { useApi } from "@/hooks/ApiProvider";
+import { useGlobalContext } from "@/hooks/GlobalProvider";
 import { useMutation, type UseMutateAsyncFunction, type UseMutateFunction } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { randomUUID } from "expo-crypto";
@@ -18,6 +19,7 @@ export const useCreateSet = (sessionLocalDate: string, exerciseName: string) => 
   const { user } = useAuth0();
   const api = useApi();
   const sessionKey = ["sessions", user?.sub, sessionLocalDate];
+  const { newSetId } = useGlobalContext();
 
   // Define query function using axios instance
   const createSet = ({ id, ...body }: CreateSetVariables) => api.put<PerformedSet>(`sets/${id}`, body).then((response) => response.data);
@@ -33,6 +35,8 @@ export const useCreateSet = (sessionLocalDate: string, exerciseName: string) => 
         reps: newSet.reps,
         weight: newSet.weight,
       };
+
+      newSetId.current = newSet.id;
       context.client.setQueryData<Session | null>(
         sessionKey,
         (existingSession) =>

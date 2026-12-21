@@ -11,7 +11,7 @@ type PerformedSetRowProps = {
 };
 
 export default function PerformedSetRow({ set }: PerformedSetRowProps) {
-  const { currentDay, automaticSetId } = useGlobalContext();
+  const { currentDay, newSetId } = useGlobalContext();
   const weightInput = useRef<TextInput>(null);
   const { mutate: updateSet } = useUpdateSet(set.id, currentDay.format("YYYY-MM-DD"));
   const { mutateAsync: deleteSet } = useDeleteSet(set.id, currentDay.format("YYYY-MM-DD"));
@@ -21,11 +21,11 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
   const focusedInput = useRef<string | null>(null);
 
   useEffect(() => {
-    if (automaticSetId.current === set.id && weightInput.current) {
-      automaticSetId.current = null;
+    if (newSetId.current === set.id && weightInput.current) {
+      newSetId.current = null;
       weightInput.current.focus();
     }
-  }, [automaticSetId, set.id]);
+  }, [newSetId, set.id]);
 
   function handleFocus(input: string) {
     focusedInput.current = input;

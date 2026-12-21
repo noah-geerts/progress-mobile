@@ -4,7 +4,7 @@ import { createContext, useContext, useRef, useState, type Dispatch, type ReactN
 type GlobalContextValue = {
   currentDay: Dayjs;
   setCurrentDay: Dispatch<SetStateAction<Dayjs>>;
-  automaticSetId: RefObject<string | null>;
+  newSetId: RefObject<string | null>;
 };
 
 const GlobalContext = createContext<GlobalContextValue | null>(null);
@@ -19,7 +19,7 @@ export function useGlobalContext(): GlobalContextValue {
 
 export default function GlobalProvider({ children }: { children: ReactNode }) {
   const [currentDay, setCurrentDay] = useState<Dayjs>(() => dayjs().startOf("day"));
-  const automaticSetId = useRef<string | null>(null);
+  const newSetId = useRef<string | null>(null);
 
-  return <GlobalContext value={{ currentDay, setCurrentDay, automaticSetId }}>{children}</GlobalContext>;
+  return <GlobalContext value={{ currentDay, setCurrentDay, newSetId }}>{children}</GlobalContext>;
 }

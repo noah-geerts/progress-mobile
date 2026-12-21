@@ -59,7 +59,7 @@ function createAddToLogVariables(model: AddToLogModel): AddToLogVariables {
 }
 
 export const useAddToLog = (sessionLocalDate: string) => {
-  const { automaticSetId } = useGlobalContext();
+  const { newSetId } = useGlobalContext();
   const { user } = useAuth0();
   const api = useApi();
   const sessionKey = ["sessions", user?.sub, sessionLocalDate];
@@ -114,7 +114,7 @@ export const useAddToLog = (sessionLocalDate: string) => {
         throw new Error("The exerciseId didn't exist in the cache when trying to add a PE to the log");
       }
 
-      automaticSetId.current = variables.firstSetId;
+      newSetId.current = variables.firstSetId;
       context.client.setQueryData<Session | null>(sessionKey, (existingSession) => {
         const session: Session = existingSession ?? {
           id: variables.performedExerciseId,

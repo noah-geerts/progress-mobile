@@ -41,7 +41,7 @@ export default function AddToLogPanel() {
     if (!exerciseId || addToLog.isPending) return;
     addToLog.mutate({ exerciseId });
     close();
-    router.navigate({ pathname: "/", params: { scrollToBottom: "true" } });
+    router.navigate("/");
   }
 
   return (
