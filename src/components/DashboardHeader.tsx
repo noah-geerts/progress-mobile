@@ -1,7 +1,7 @@
+import { theme } from "@/design/theme";
 import dayjs from "dayjs";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Pressable, StyleSheet, Text } from "react-native";
-import { theme } from "@/design/theme";
 import { useGlobalContext } from "../hooks/GlobalProvider";
 import Header from "./Header";
 
@@ -9,32 +9,36 @@ const buttonPressed = "rgba(235, 235, 235, 0.8)";
 const buttonBackground = "rgba(255, 255, 255, 0.9)";
 
 export default function DashboardHeader() {
-  const { currentDay, setCurrentDay } = useGlobalContext();
+  const { currentDay, setCurrentDay, exerciseHistoryMode } = useGlobalContext();
   const dayLabel = currentDay.isSame(dayjs(), "day") ? "Today" : currentDay.format("ddd, MMM D");
 
   return (
     <Header>
-      <Pressable
-        accessibilityLabel="Previous day"
-        accessibilityRole="button"
-        onPress={() => setCurrentDay((day) => day.subtract(1, "day"))}
-        style={({ pressed }) => [styles.arrowButton, pressed && styles.arrowButtonPressed]}
-      >
-        <ChevronLeft color={theme.primaryTextColor} size={26} strokeWidth={2} />
-      </Pressable>
+      {exerciseHistoryMode.state === "OFF" && (
+        <Pressable
+          accessibilityLabel="Previous day"
+          accessibilityRole="button"
+          onPress={() => setCurrentDay((day) => day.subtract(1, "day"))}
+          style={({ pressed }) => [styles.arrowButton, pressed && styles.arrowButtonPressed]}
+        >
+          <ChevronLeft color={theme.primaryTextColor} size={26} strokeWidth={2} />
+        </Pressable>
+      )}
 
       <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.dayLabel}>
         {dayLabel}
       </Text>
 
-      <Pressable
-        accessibilityLabel="Next day"
-        accessibilityRole="button"
-        onPress={() => setCurrentDay((day) => day.add(1, "day"))}
-        style={({ pressed }) => [styles.arrowButton, pressed && styles.arrowButtonPressed]}
-      >
-        <ChevronRight color={theme.primaryTextColor} size={26} strokeWidth={2} />
-      </Pressable>
+      {exerciseHistoryMode.state === "OFF" && (
+        <Pressable
+          accessibilityLabel="Next day"
+          accessibilityRole="button"
+          onPress={() => setCurrentDay((day) => day.add(1, "day"))}
+          style={({ pressed }) => [styles.arrowButton, pressed && styles.arrowButtonPressed]}
+        >
+          <ChevronRight color={theme.primaryTextColor} size={26} strokeWidth={2} />
+        </Pressable>
+      )}
     </Header>
   );
 }

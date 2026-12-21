@@ -4,19 +4,18 @@ import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExer
 import { useGlobalContext } from "@/hooks/GlobalProvider";
 import { useDeletePE } from "@/services/performedExerciseService";
 import { useCreateSet } from "@/services/setService";
-import { Ellipsis, Plus, Trash2 } from "lucide-react-native";
+import { Ellipsis, History, Plus, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 
 type PerformedExerciseMenuProps = {
   performedExercise: PerformedExercise;
-  onAddSet: () => void;
 };
 
-export default function PerformedExerciseMenu({ performedExercise, onAddSet }: PerformedExerciseMenuProps) {
+export default function PerformedExerciseMenu({ performedExercise }: PerformedExerciseMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-  const { currentDay } = useGlobalContext();
+  const { currentDay, exerciseHistoryMode, enterHistoryMode } = useGlobalContext();
   const localDate = currentDay.format("YYYY-MM-DD");
   const exerciseName = performedExercise.exercise.name;
   const { mutate: createSet } = useCreateSet(localDate, exerciseName);
@@ -35,7 +34,6 @@ export default function PerformedExerciseMenu({ performedExercise, onAddSet }: P
     const lastPosition = performedExercise.sets.reduce((position, set) => Math.max(position, set.position), -1);
 
     createSet({ performedExerciseId: performedExercise.id, position: lastPosition + 1, reps: 1, weight: 0 });
-    onAddSet();
   }
 
   return (
@@ -47,7 +45,7 @@ export default function PerformedExerciseMenu({ performedExercise, onAddSet }: P
       onOpen={() => setIsOpen(true)}
       onClose={close}
     >
-      {isConfirmingDelete ? (
+      {isConfirmingDelete && exerciseHistoryMode.state === "OFF" ? (
         <>
           <Text style={styles.confirmationText}>Are you sure you want to delete this exercise and all of its sets?</Text>
           <Pressable
@@ -74,14 +72,29 @@ export default function PerformedExerciseMenu({ performedExercise, onAddSet }: P
             <Plus size={20} color={theme.primaryTextColor} />
             <Text style={styles.menuLabel}>Add new set</Text>
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setIsConfirmingDelete(true)}
-            style={({ pressed }) => [styles.menuOption, pressed && styles.pressed]}
-          >
-            <Trash2 size={20} color={theme.dangerColor} />
-            <Text style={[styles.menuLabel, { color: theme.dangerColor }]}>Delete exercise</Text>
-          </Pressable>
+          {exerciseHistoryMode.state === "OFF" && (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  close();
+                  void enterHistoryMode(performedExercise.id);
+                }}
+                style={({ pressed }) => [styles.menuOption, pressed && styles.pressed]}
+              >
+                <History size={20} color={theme.primaryTextColor} />
+                <Text style={styles.menuLabel}>Go to previous</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setIsConfirmingDelete(true)}
+                style={({ pressed }) => [styles.menuOption, pressed && styles.pressed]}
+              >
+                <Trash2 size={20} color={theme.dangerColor} />
+                <Text style={[styles.menuLabel, { color: theme.dangerColor }]}>Delete exercise</Text>
+              </Pressable>
+            </>
+          )}
         </>
       )}
     </FloatingModal>
