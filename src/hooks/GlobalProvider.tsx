@@ -1,8 +1,8 @@
 import type { ExerciseHistoryMode, PerformedExerciseInstance } from "@/domain/PerformedExercise/ExerciseHistoryMode";
-import { getInstances } from "@/services/performedExerciseService";
 import dayjs, { type Dayjs } from "dayjs";
 import { createContext, useContext, useRef, useState, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { Alert } from "react-native";
+import { useApi } from "./ApiProvider";
 
 type GlobalContextValue = {
   currentDay: Dayjs;
@@ -33,6 +33,8 @@ export default function GlobalProvider({ children }: { children: ReactNode }) {
 
   const [exerciseHistoryMode, setExerciseHistoryMode] = useState<ExerciseHistoryMode>({ state: "OFF" });
 
+  const api = useApi();
+
   function goToInstance(date: PerformedExerciseInstance) {
     if (date.sessionDate !== currentDay.format("YYYY-MM-DD")) {
       setCurrentDay(dayjs(date.sessionDate));
@@ -43,7 +45,9 @@ export default function GlobalProvider({ children }: { children: ReactNode }) {
     if (exerciseHistoryMode.state !== "OFF") return;
     setExerciseHistoryMode({ state: "PENDING" });
     try {
-      const instances = await getInstances(performedExerciseId);
+      const instances = await api
+        .get<PerformedExerciseInstance[]>(`performed-exercises/recent-instances/${performedExerciseId}`)
+        .then((response) => response.data);
       if (instances.length < 1) {
         Alert.alert("No previous instances of this exercise.");
         setExerciseHistoryMode({ state: "OFF" });

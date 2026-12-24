@@ -1,5 +1,4 @@
 import { CreatePerformedExerciseDto } from "@/domain/PerformedExercise/CreatePerformedExerciseDto";
-import type { PerformedExerciseInstance } from "@/domain/PerformedExercise/ExerciseHistoryMode";
 import { PerformedSet } from "@/domain/PerformedSet/PerformedSet";
 import { useApi } from "@/hooks/ApiProvider";
 import { useGlobalContext } from "@/hooks/GlobalProvider";
@@ -12,14 +11,6 @@ import { useAuth0 } from "react-native-auth0";
 import type { Exercise } from "../domain/Exercise/Exercise";
 import type { PerformedExercise } from "../domain/PerformedExercise/PerformedExercise";
 import type { Session } from "../domain/Session/Session";
-
-// Replace with real log IDs for UI testing, newest date and highest position first.
-const mockInstances: PerformedExerciseInstance[] = [];
-
-// TODO: Request the previous ten instances relative to this PE when the endpoint is available.
-export async function getInstances(performedExerciseId: string): Promise<PerformedExerciseInstance[]> {
-  return mockInstances;
-}
 
 export const useDeletePE = (id: string, sessionLocalDate: string, exerciseName: string) => {
   // Consume api, auth, and queryClient contexts

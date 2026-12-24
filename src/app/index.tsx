@@ -47,12 +47,17 @@ export default function Index() {
       ) : (
         <KeyboardAvoidingView style={styles.container} behavior="padding">
           <FlatList
+            key={localDate}
+            initialNumToRender={1}
+            maxToRenderPerBatch={1}
+            updateCellsBatchingPeriod={50}
+            windowSize={3}
             ref={listRef}
             data={session.performedExercises}
             keyExtractor={(performedExercise) => performedExercise.id}
             renderItem={({ item, index }) => (
               <View
-                onLayout={(event) => {
+                onLayout={() => {
                   if (
                     exerciseHistoryMode.state === "ON" &&
                     item.id === exerciseHistoryMode.instances[exerciseHistoryMode.current].performedExerciseId
