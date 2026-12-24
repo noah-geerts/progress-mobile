@@ -14,13 +14,7 @@ import type { PerformedExercise } from "../domain/PerformedExercise/PerformedExe
 import type { Session } from "../domain/Session/Session";
 
 // Replace with real log IDs for UI testing, newest date and highest position first.
-const mockInstances: PerformedExerciseInstance[] = [
-  { sessionDate: "2026-12-21", performedExerciseId: "188c6440-66cc-4e16-8ea1-300f59e6212c" },
-  { sessionDate: "2026-12-20", performedExerciseId: "b56e2d1b-e127-40c7-8f0c-8a86806fe77e" },
-  { sessionDate: "2026-12-20", performedExerciseId: "33aa926b-f431-4d5a-ae5a-50ebea8d06e9" },
-  { sessionDate: "2026-12-20", performedExerciseId: "4e257c99-6907-4f2b-8db1-e801d973d576" },
-  { sessionDate: "2026-12-19", performedExerciseId: "51653554-74aa-45b6-98b3-beb070291e7c" },
-];
+const mockInstances: PerformedExerciseInstance[] = [];
 
 // TODO: Request the previous ten instances relative to this PE when the endpoint is available.
 export async function getInstances(performedExerciseId: string): Promise<PerformedExerciseInstance[]> {
@@ -177,6 +171,8 @@ export const useAddToLog = (sessionLocalDate: string) => {
 };
 
 function getNextPosition(performedExercises: PerformedExercise[]) {
+  if (performedExercises === null) return 0;
+
   let position = 0;
   const n = performedExercises.length;
   if (n > 0) {

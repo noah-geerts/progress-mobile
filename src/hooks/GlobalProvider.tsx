@@ -46,6 +46,7 @@ export default function GlobalProvider({ children }: { children: ReactNode }) {
       const instances = await getInstances(performedExerciseId);
       if (instances.length < 1) {
         Alert.alert("No previous instances of this exercise.");
+        setExerciseHistoryMode({ state: "OFF" });
         return;
       }
       onSuccess();
