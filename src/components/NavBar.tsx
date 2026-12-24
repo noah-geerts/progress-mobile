@@ -1,13 +1,10 @@
-import { Href, usePathname, useRouter } from "expo-router";
-import { Book, Menu, Plus } from "lucide-react-native";
-import {
-  Pressable,
-  StyleSheet,
-  View
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { LucideIcon } from "lucide-react-native";
 import { theme } from "@/design/theme";
+import { useGlobalContext } from "@/hooks/GlobalProvider";
+import { Href, usePathname, useRouter } from "expo-router";
+import type { LucideIcon } from "lucide-react-native";
+import { Book, Menu, Plus } from "lucide-react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePanel } from "../design/hooks/PanelProvider";
 import AddToLogPanel from "./AddToLogPanel";
 
@@ -40,8 +37,8 @@ export function NavOption({ icon: Icon, label, route }: NavOptionProps) {
       }}
       style={({ pressed }) => [
         styles.option,
-        isActive && {backgroundColor: optionSelected},
-        pressed && {backgroundColor: optionPressed}
+        isActive && { backgroundColor: optionSelected },
+        pressed && { backgroundColor: optionPressed },
       ]}
     >
       <Icon size={24} color={iconColor} strokeWidth={iconStroke} />
@@ -50,30 +47,30 @@ export function NavOption({ icon: Icon, label, route }: NavOptionProps) {
 }
 
 export function NavBar() {
+  const { exerciseHistoryMode } = useGlobalContext();
   const insets = useSafeAreaInsets();
-  const {open} = usePanel();
+  const { open } = usePanel();
 
-  return (
-    <View style={styles.container}>
-      <View style={[styles.navBar, {marginBottom: insets.bottom }]}>
-        <NavOption icon={Book} label="Log" route="/" />
+  if (exerciseHistoryMode.state === "OFF") {
+    return (
+      <View style={styles.container}>
+        <View style={[styles.navBar, { marginBottom: insets.bottom }]}>
+          <NavOption icon={Book} label="Log" route="/" />
 
-        <Pressable
-          accessibilityLabel="Add"
-          accessibilityRole="button"
-          onPress={() => open(<AddToLogPanel />)}
-          style={({ pressed }) => [
-            styles.addButton,
-            pressed && styles.addButtonPressed,
-          ]}
-        >
-          <Plus color="#ffffff" size={27} strokeWidth={2.75} />
-        </Pressable>
+          <Pressable
+            accessibilityLabel="Add"
+            accessibilityRole="button"
+            onPress={() => open(<AddToLogPanel />)}
+            style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}
+          >
+            <Plus color="#ffffff" size={27} strokeWidth={2.75} />
+          </Pressable>
 
-        <NavOption icon={Menu} label="Menu" route="/menu" />
+          <NavOption icon={Menu} label="Menu" route="/menu" />
+        </View>
       </View>
-    </View>
-  );
+    );
+  }
 }
 
 const styles = StyleSheet.create({
@@ -89,7 +86,7 @@ const styles = StyleSheet.create({
     backgroundColor: navBackground,
     borderColor: "white",
     borderRadius: 34,
-    borderWidth: .7,
+    borderWidth: 0.7,
     flexDirection: "row",
     height: 50,
     justifyContent: "space-around",

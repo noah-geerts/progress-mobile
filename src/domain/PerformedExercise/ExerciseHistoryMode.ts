@@ -1,4 +1,4 @@
-export type PerformedExerciseDate = {
+export type PerformedExerciseInstance = {
   sessionDate: string;
   performedExerciseId: string;
 };
@@ -6,9 +6,8 @@ export type PerformedExerciseDate = {
 export type ExerciseHistoryMode =
   | {
       state: "ON";
-      dates: PerformedExerciseDate[];
+      instances: PerformedExerciseInstance[];
       current: number;
-      original: PerformedExerciseDate;
     }
   | {
       state: "OFF";

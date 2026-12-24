@@ -1,5 +1,5 @@
-import type { ExerciseHistoryMode, PerformedExerciseDate } from "@/domain/PerformedExercise/PerformedExerciseDate";
-import { getPerformedExerciseDates } from "@/services/performedExerciseService";
+import type { ExerciseHistoryMode, PerformedExerciseInstance } from "@/domain/PerformedExercise/ExerciseHistoryMode";
+import { getInstances } from "@/services/performedExerciseService";
 import dayjs, { type Dayjs } from "dayjs";
 import { createContext, useContext, useRef, useState, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { Alert } from "react-native";
@@ -10,10 +10,11 @@ type GlobalContextValue = {
   newSetId: RefObject<string | null>;
 
   exerciseHistoryMode: ExerciseHistoryMode;
-  enterHistoryMode: (performedExerciseId: string) => Promise<void>;
+  enterHistoryMode: (performedExerciseId: string, onSuccess: () => void) => Promise<void>;
   exitHistoryMode: () => void;
   goToOlderPerformedExercise: () => void;
   goToNewerPerformedExercise: () => void;
+  gotToOriginalPerformedExercise: () => void;
 };
 
 const GlobalContext = createContext<GlobalContextValue | null>(null);
@@ -32,22 +33,24 @@ export default function GlobalProvider({ children }: { children: ReactNode }) {
 
   const [exerciseHistoryMode, setExerciseHistoryMode] = useState<ExerciseHistoryMode>({ state: "OFF" });
 
-  function goToDate(date: PerformedExerciseDate) {
-    setCurrentDay(dayjs(date.sessionDate));
+  function goToInstance(date: PerformedExerciseInstance) {
+    if (date.sessionDate !== currentDay.format("YYYY-MM-DD")) {
+      setCurrentDay(dayjs(date.sessionDate));
+    }
   }
 
-  async function enterHistoryMode(performedExerciseId: string) {
+  async function enterHistoryMode(performedExerciseId: string, onSuccess: () => void) {
     if (exerciseHistoryMode.state !== "OFF") return;
     setExerciseHistoryMode({ state: "PENDING" });
-    const original = { sessionDate: currentDay.format("YYYY-MM-DD"), performedExerciseId };
     try {
-      const dates = await getPerformedExerciseDates(performedExerciseId);
-      if (!dates.length) {
-        Alert.alert("No previous instances", "No previous instances of this exercise.");
+      const instances = await getInstances(performedExerciseId);
+      if (instances.length < 1) {
+        Alert.alert("No previous instances of this exercise.");
         return;
       }
-      setExerciseHistoryMode({ state: "ON", dates, current: 0, original });
-      goToDate(dates[0]);
+      onSuccess();
+      setExerciseHistoryMode({ state: "ON", instances, current: 1 });
+      goToInstance(instances[1]);
     } catch (error) {
       Alert.alert("Could not open exercise", error instanceof Error ? error.message : "Could not load exercise history.");
     }
@@ -55,27 +58,33 @@ export default function GlobalProvider({ children }: { children: ReactNode }) {
 
   function exitHistoryMode() {
     if (exerciseHistoryMode.state !== "ON") return;
-    goToDate(exerciseHistoryMode.original);
+
     setExerciseHistoryMode({ state: "OFF" });
+    goToInstance(exerciseHistoryMode.instances[0]);
+  }
+
+  function gotToOriginalPerformedExercise() {
+    if (exerciseHistoryMode.state !== "ON") return;
+    setExerciseHistoryMode({ ...exerciseHistoryMode, current: 0 });
+    goToInstance(exerciseHistoryMode.instances[0]);
   }
 
   function goToOlderPerformedExercise() {
     if (exerciseHistoryMode.state !== "ON") return;
     const current = exerciseHistoryMode.current + 1;
-    if (current >= exerciseHistoryMode.dates.length) return;
+    if (current >= exerciseHistoryMode.instances.length) return;
+
     setExerciseHistoryMode({ ...exerciseHistoryMode, current });
-    goToDate(exerciseHistoryMode.dates[current]);
+    goToInstance(exerciseHistoryMode.instances[current]);
   }
 
   function goToNewerPerformedExercise() {
     if (exerciseHistoryMode.state !== "ON") return;
-    if (exerciseHistoryMode.current === 0) {
-      exitHistoryMode();
-      return;
-    }
     const current = exerciseHistoryMode.current - 1;
+    if (current < 0) return;
+
     setExerciseHistoryMode({ ...exerciseHistoryMode, current });
-    goToDate(exerciseHistoryMode.dates[current]);
+    goToInstance(exerciseHistoryMode.instances[current]);
   }
 
   return (
@@ -88,6 +97,7 @@ export default function GlobalProvider({ children }: { children: ReactNode }) {
         enterHistoryMode,
         goToOlderPerformedExercise,
         goToNewerPerformedExercise,
+        gotToOriginalPerformedExercise,
         exitHistoryMode,
       }}
     >

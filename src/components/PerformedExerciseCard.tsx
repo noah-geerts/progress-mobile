@@ -3,7 +3,7 @@ import PerformedSetRow from "@/components/PerformedSetRow";
 import { theme } from "@/design/theme";
 import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
 import { useGlobalContext } from "@/hooks/GlobalProvider";
-import { ChevronLeft, ChevronRight, ChevronsRight } from "lucide-react-native";
+import { ChevronLeft, ChevronRight, ChevronsRight, X } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type PerformedExerciseCardProps = {
@@ -11,40 +11,37 @@ type PerformedExerciseCardProps = {
 };
 
 export default function PerformedExerciseCard({ performedExercise }: PerformedExerciseCardProps) {
-  const { exerciseHistoryMode: mode, goToOlderPerformedExercise, goToNewerPerformedExercise, exitHistoryMode } = useGlobalContext();
+  const {
+    exerciseHistoryMode: mode,
+    goToOlderPerformedExercise,
+    goToNewerPerformedExercise,
+    gotToOriginalPerformedExercise,
+    exitHistoryMode,
+  } = useGlobalContext();
   return (
     <View style={styles.card}>
-      {mode.state === "ON" && mode.dates[mode.current].performedExerciseId === performedExercise.id && (
+      {mode.state === "ON" && mode.instances[mode.current].performedExerciseId === performedExercise.id && (
         <View style={styles.carousel}>
-          <Text accessibilityLiveRegion="polite" style={styles.counter}>
-            Previous {mode.current + 1} of {mode.dates.length}
-          </Text>
-          {mode.current < mode.dates.length - 1 && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Older instance"
-              onPress={goToOlderPerformedExercise}
-              style={styles.arrow}
-            >
+          <Text style={styles.counter}>{mode.current > 0 ? `Previous ${mode.current} of ${mode.instances.length - 1}` : "Current"}</Text>
+          {mode.current < mode.instances.length - 1 && (
+            <Pressable onPress={goToOlderPerformedExercise} style={({ pressed }) => [styles.arrow, pressed && styles.arrowPressed]}>
               <ChevronLeft color={theme.backgroundColor} />
             </Pressable>
           )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Newer instance"
-            onPress={goToNewerPerformedExercise}
-            style={styles.arrow}
-          >
-            <ChevronRight color={theme.backgroundColor} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Return to original exercise"
-            onPress={exitHistoryMode}
-            style={styles.arrow}
-          >
-            <ChevronsRight color={theme.backgroundColor} />
-          </Pressable>
+          {mode.current > 0 && (
+            <Pressable onPress={goToNewerPerformedExercise} style={({ pressed }) => [styles.arrow, pressed && styles.arrowPressed]}>
+              <ChevronRight color={theme.backgroundColor} />
+            </Pressable>
+          )}
+          {mode.current > 0 ? (
+            <Pressable onPress={gotToOriginalPerformedExercise} style={({ pressed }) => [styles.arrow, pressed && styles.arrowPressed]}>
+              <ChevronsRight color={theme.backgroundColor} />
+            </Pressable>
+          ) : (
+            <Pressable onPress={exitHistoryMode} style={({ pressed }) => [styles.arrow, pressed && styles.arrowPressed]}>
+              <X color={theme.backgroundColor} />
+            </Pressable>
+          )}
         </View>
       )}
       <View style={styles.header}>
@@ -84,6 +81,10 @@ const styles = StyleSheet.create({
     height: theme.roundButtonSize,
     alignItems: "center",
     justifyContent: "center",
+    borderRadius: 100,
+  },
+  arrowPressed: {
+    backgroundColor: theme.primaryPressed,
   },
   card: {
     backgroundColor: theme.backgroundColor,

@@ -26,7 +26,7 @@ export const useGetSession = (localDate: string) => {
   });
 };
 
-// Hook to fetch multiple sessions for a list of dates
+// Hook to fetch multiple sessions for a list of instances
 export const useGetMonthlySessions = (localDate: string) => {
   const { user } = useAuth0();
   const api = useApi();

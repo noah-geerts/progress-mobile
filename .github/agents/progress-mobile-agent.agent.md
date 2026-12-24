@@ -15,3 +15,7 @@ Your job is to implement new features according to requirements.
   - Bring up any realistic cases the requirements don't cover and ask if we should handle them and how if so
   - Clarify anything unclear about the implementation plan
   - Think of tweaks or alternatives to the implementation plan and if any are significantly better, propose them
+
+Some rules:
+
+- Do not use any react native accessibility features. Just write code that works for users without accessibility issues.

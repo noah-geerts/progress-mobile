@@ -6,7 +6,7 @@ import { useDeletePE } from "@/services/performedExerciseService";
 import { useCreateSet } from "@/services/setService";
 import { Ellipsis, History, Plus, Trash2 } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 
 type PerformedExerciseMenuProps = {
   performedExercise: PerformedExercise;
@@ -72,18 +72,24 @@ export default function PerformedExerciseMenu({ performedExercise }: PerformedEx
             <Plus size={20} color={theme.primaryTextColor} />
             <Text style={styles.menuLabel}>Add new set</Text>
           </Pressable>
-          {exerciseHistoryMode.state === "OFF" && (
+          {exerciseHistoryMode.state !== "ON" && (
             <>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
-                  close();
-                  void enterHistoryMode(performedExercise.id);
+                  void enterHistoryMode(performedExercise.id, () => close());
                 }}
+                disabled={exerciseHistoryMode.state === "PENDING"}
                 style={({ pressed }) => [styles.menuOption, pressed && styles.pressed]}
               >
-                <History size={20} color={theme.primaryTextColor} />
-                <Text style={styles.menuLabel}>Go to previous</Text>
+                {exerciseHistoryMode.state === "PENDING" ? (
+                  <ActivityIndicator color={theme.primaryColor} />
+                ) : (
+                  <>
+                    <History size={20} color={theme.primaryTextColor} />
+                    <Text style={styles.menuLabel}>Go to previous</Text>
+                  </>
+                )}
               </Pressable>
               <Pressable
                 accessibilityRole="button"

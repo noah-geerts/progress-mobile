@@ -23,14 +23,14 @@ export default function Index() {
 
   useEffect(() => {
     if (exerciseHistoryMode.state === "ON" && !isLoading) {
-      const historicalPerformedExercise = exerciseHistoryMode.dates[exerciseHistoryMode.current];
+      const historicalPerformedExercise = exerciseHistoryMode.instances[exerciseHistoryMode.current];
       const targetIndex = session?.performedExercises.findIndex((pe) => pe.id === historicalPerformedExercise.performedExerciseId) ?? -1;
       if (targetIndex === -1) {
         Alert.alert("Tried to enter history mode but couldn't find the prior instance of the exercise.");
         exitHistoryMode();
       }
     }
-  }, [session, isLoading]);
+  }, [session, isLoading, exitHistoryMode, exerciseHistoryMode]);
 
   const exercises = useGetAllExercises(); // TODO: remove this once I have an exercise page and actual logic for fetching/modifying exercises.
   // This just so all the existing exercises are in my cache so I can display the correct cached one when I eagerly create a PE
@@ -39,7 +39,7 @@ export default function Index() {
     <SafeAreaView style={styles.container} edges={["left", "right"]}>
       <DashboardHeader />
       {isLoading ? (
-        <ActivityIndicator accessibilityLabel="Loading session" color={theme.primaryColor} style={{ marginTop: topBuffer }} />
+        <ActivityIndicator color={theme.primaryColor} style={{ marginTop: topBuffer }} />
       ) : error ? (
         <Text style={[styles.statusText, { marginTop: topBuffer }]}>Could not load session: {error.message}</Text>
       ) : session == null ? (
@@ -51,12 +51,25 @@ export default function Index() {
             data={session.performedExercises}
             keyExtractor={(performedExercise) => performedExercise.id}
             renderItem={({ item, index }) => (
-              <>
+              <View
+                onLayout={(event) => {
+                  if (
+                    exerciseHistoryMode.state === "ON" &&
+                    item.id === exerciseHistoryMode.instances[exerciseHistoryMode.current].performedExerciseId
+                  )
+                    requestAnimationFrame(() => {
+                      listRef.current?.scrollToIndex({ index, viewPosition: 0.5 });
+                    });
+                }}
+              >
                 {index !== 0 && <View style={styles.divider}></View>}
                 <PerformedExerciseCard performedExercise={item} />
-              </>
+              </View>
             )}
-            contentContainerStyle={[styles.content, { paddingTop: topBuffer, paddingBottom: bottomBuffer }]}
+            contentContainerStyle={[
+              styles.content,
+              { paddingTop: topBuffer, paddingBottom: exerciseHistoryMode.state === "OFF" ? bottomBuffer : 16 },
+            ]}
             contentInsetAdjustmentBehavior="never"
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="never"

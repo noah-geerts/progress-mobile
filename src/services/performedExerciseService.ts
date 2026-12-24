@@ -1,5 +1,5 @@
 import { CreatePerformedExerciseDto } from "@/domain/PerformedExercise/CreatePerformedExerciseDto";
-import type { PerformedExerciseDate } from "@/domain/PerformedExercise/PerformedExerciseDate";
+import type { PerformedExerciseInstance } from "@/domain/PerformedExercise/ExerciseHistoryMode";
 import { PerformedSet } from "@/domain/PerformedSet/PerformedSet";
 import { useApi } from "@/hooks/ApiProvider";
 import { useGlobalContext } from "@/hooks/GlobalProvider";
@@ -14,7 +14,8 @@ import type { PerformedExercise } from "../domain/PerformedExercise/PerformedExe
 import type { Session } from "../domain/Session/Session";
 
 // Replace with real log IDs for UI testing, newest date and highest position first.
-const mockPerformedExerciseDates: PerformedExerciseDate[] = [
+const mockInstances: PerformedExerciseInstance[] = [
+  { sessionDate: "2026-12-21", performedExerciseId: "188c6440-66cc-4e16-8ea1-300f59e6212c" },
   { sessionDate: "2026-12-20", performedExerciseId: "b56e2d1b-e127-40c7-8f0c-8a86806fe77e" },
   { sessionDate: "2026-12-20", performedExerciseId: "33aa926b-f431-4d5a-ae5a-50ebea8d06e9" },
   { sessionDate: "2026-12-20", performedExerciseId: "4e257c99-6907-4f2b-8db1-e801d973d576" },
@@ -22,8 +23,8 @@ const mockPerformedExerciseDates: PerformedExerciseDate[] = [
 ];
 
 // TODO: Request the previous ten instances relative to this PE when the endpoint is available.
-export async function getPerformedExerciseDates(performedExerciseId: string): Promise<PerformedExerciseDate[]> {
-  return mockPerformedExerciseDates;
+export async function getInstances(performedExerciseId: string): Promise<PerformedExerciseInstance[]> {
+  return mockInstances;
 }
 
 export const useDeletePE = (id: string, sessionLocalDate: string, exerciseName: string) => {
