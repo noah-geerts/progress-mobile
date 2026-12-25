@@ -5,12 +5,12 @@ import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExer
 import { useGlobalContext } from "@/hooks/GlobalProvider";
 import { useGetAllExercises } from "@/services/exerciseService";
 import { useGetSession } from "@/services/sessionService";
-import { useEffect, useRef } from "react";
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
+import { useRef } from "react";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Index() {
-  const { currentDay, exerciseHistoryMode, exitHistoryMode } = useGlobalContext();
+  const { currentDay, exerciseHistoryMode } = useGlobalContext();
 
   const localDate = currentDay.format("YYYY-MM-DD");
   const { data: session, isLoading, error } = useGetSession(localDate);
@@ -20,17 +20,6 @@ export default function Index() {
   const insets = useSafeAreaInsets();
   const topBuffer = insets.top + 40;
   const bottomBuffer = insets.bottom + 50;
-
-  useEffect(() => {
-    if (exerciseHistoryMode.state === "ON" && !isLoading) {
-      const historicalPerformedExercise = exerciseHistoryMode.instances[exerciseHistoryMode.current];
-      const targetIndex = session?.performedExercises.findIndex((pe) => pe.id === historicalPerformedExercise.performedExerciseId) ?? -1;
-      if (targetIndex === -1) {
-        Alert.alert("Tried to enter history mode but couldn't find the prior instance of the exercise.");
-        exitHistoryMode();
-      }
-    }
-  }, [session, isLoading, exitHistoryMode, exerciseHistoryMode]);
 
   const exercises = useGetAllExercises(); // TODO: remove this once I have an exercise page and actual logic for fetching/modifying exercises.
   // This just so all the existing exercises are in my cache so I can display the correct cached one when I eagerly create a PE

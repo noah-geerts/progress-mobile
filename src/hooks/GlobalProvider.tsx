@@ -48,8 +48,8 @@ export default function GlobalProvider({ children }: { children: ReactNode }) {
       const instances = await api
         .get<PerformedExerciseInstance[]>(`performed-exercises/recent-instances/${performedExerciseId}`)
         .then((response) => response.data);
-      if (instances.length < 1) {
-        Alert.alert("No previous instances of this exercise.");
+      if (instances.length <= 1) {
+        Alert.alert("There are no previous instances of this exercise.");
         setExerciseHistoryMode({ state: "OFF" });
         return;
       }
@@ -57,7 +57,11 @@ export default function GlobalProvider({ children }: { children: ReactNode }) {
       setExerciseHistoryMode({ state: "ON", instances, current: 1 });
       goToInstance(instances[1]);
     } catch (error) {
-      Alert.alert("Could not open exercise", error instanceof Error ? error.message : "Could not load exercise history.");
+      Alert.alert(
+        "Could not find previous instances of this exercise",
+        error instanceof Error ? error.message : "Could not load exercise history.",
+      );
+      setExerciseHistoryMode({ state: "OFF" });
     }
   }
 
