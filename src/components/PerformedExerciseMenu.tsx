@@ -1,4 +1,4 @@
-import FloatingModal from "@/design/components/FloatingModal";
+import FloatingModal, { floatingModalStyles } from "@/design/components/FloatingModal";
 import { theme } from "@/design/theme";
 import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
 import { useGlobalContext } from "@/hooks/GlobalProvider";
@@ -6,13 +6,15 @@ import { useDeletePE } from "@/services/performedExerciseService";
 import { useCreateSet } from "@/services/setService";
 import { Ellipsis, History, Plus, Trash2 } from "lucide-react-native";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 type PerformedExerciseMenuProps = {
   performedExercise: PerformedExercise;
 };
 
 export default function PerformedExerciseMenu({ performedExercise }: PerformedExerciseMenuProps) {
+  const { width } = useWindowDimensions();
+  const menuStyle = [floatingModalStyles.content, { width: Math.min(240, width - 48) }];
   const [isOpen, setIsOpen] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const { currentDay, exerciseHistoryMode, enterHistoryMode } = useGlobalContext();
@@ -39,14 +41,18 @@ export default function PerformedExerciseMenu({ performedExercise }: PerformedEx
   return (
     <FloatingModal
       accessibilityLabel={`Options for ${performedExercise.exercise.name}`}
-      button={<Ellipsis size={24} color={theme.primaryTextColor} />}
+      button={
+        <View style={styles.trigger}>
+          <Ellipsis size={24} color={theme.primaryTextColor} />
+        </View>
+      }
       position="topRight"
       isOpen={isOpen}
       onOpen={() => setIsOpen(true)}
       onClose={close}
     >
       {isConfirmingDelete && exerciseHistoryMode.state === "OFF" ? (
-        <>
+        <View style={menuStyle}>
           <Text style={styles.confirmationText}>Are you sure you want to delete this exercise and all of its sets?</Text>
           <Pressable
             accessibilityRole="button"
@@ -58,9 +64,9 @@ export default function PerformedExerciseMenu({ performedExercise }: PerformedEx
           >
             <Text style={[styles.menuLabel, styles.deleteLabel]}>Delete Exercise</Text>
           </Pressable>
-        </>
+        </View>
       ) : (
-        <>
+        <View style={menuStyle}>
           <Pressable
             accessibilityRole="button"
             onPress={() => {
@@ -101,13 +107,19 @@ export default function PerformedExerciseMenu({ performedExercise }: PerformedEx
               </Pressable>
             </>
           )}
-        </>
+        </View>
       )}
     </FloatingModal>
   );
 }
 
 const styles = StyleSheet.create({
+  trigger: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   menuOption: {
     flexDirection: "row",
     alignItems: "center",

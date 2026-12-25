@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { theme } from "@/design/theme";
 
 export type MenuPosition = "topRight" | "topLeft" | "bottomRight" | "bottomLeft";
@@ -15,11 +15,18 @@ type FloatingModalProps = {
   onClose?: () => void;
 };
 
-export default function FloatingModal({ accessibilityLabel, button, children, position, isOpen, onOpen, onClose }: FloatingModalProps) {
+export default function FloatingModal({
+  accessibilityLabel,
+  button,
+  children,
+  position,
+  isOpen,
+  onOpen,
+  onClose,
+}: FloatingModalProps) {
   const triggerRef = useRef<View>(null);
   const overlayRef = useRef<View>(null);
   const [anchor, setAnchor] = useState<{ top: number; right: number; bottom: number; left: number } | null>(null);
-  const { width } = useWindowDimensions();
 
   useEffect(() => {
     if (!isOpen) setAnchor(null);
@@ -61,7 +68,6 @@ export default function FloatingModal({ accessibilityLabel, button, children, po
                 styles.modal,
                 position === "topRight" || position === "topLeft" ? { top: anchor.top } : { bottom: anchor.bottom },
                 position === "topRight" || position === "bottomRight" ? { right: anchor.right } : { left: anchor.left },
-                { width: Math.min(240, width - 48) },
               ]}
             >
               {children}
@@ -75,19 +81,23 @@ export default function FloatingModal({ accessibilityLabel, button, children, po
 
 const styles = StyleSheet.create({
   trigger: {
-    width: 44,
-    height: 44,
+    alignSelf: "center",
     borderRadius: 22,
     flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.backgroundColor,
   },
   overlay: {
     flex: 1,
   },
   modal: {
     position: "absolute",
+  },
+  pressed: {
+    backgroundColor: theme.backgroundPressed,
+  },
+});
+
+export const floatingModalStyles = StyleSheet.create({
+  content: {
     backgroundColor: "rgba(255, 255, 255, 0.9)",
     borderColor: theme.backgroundColor,
     borderWidth: 0.7,
@@ -99,8 +109,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 12,
     elevation: 8,
-  },
-  pressed: {
-    backgroundColor: theme.backgroundPressed,
   },
 });
