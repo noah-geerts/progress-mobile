@@ -42,6 +42,7 @@ export function NavOption({ icon: Icon, label, route }: NavOptionProps) {
         isRouteGroupActive && { backgroundColor: optionSelected },
         pressed && { backgroundColor: optionPressed },
       ]}
+      disabled={label === "Analytics"}
     >
       <Icon size={24} color={iconColor} strokeWidth={iconStroke} />
     </Pressable>
@@ -74,7 +75,7 @@ export function NavBar() {
             <Plus color="#ffffff" size={27} strokeWidth={2.75} />
           </Pressable>
 
-          <NavOption icon={ChartLine} label="Analytics" route="/menu" />
+          <NavOption icon={ChartLine} label="Analytics" route="/analytics" />
           <NavOption icon={Menu} label="Menu" route="/menu" />
         </View>
       </View>
