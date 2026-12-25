@@ -1,9 +1,9 @@
-import { useAuth0 } from "react-native-auth0";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import Header from "@/components/Header";
+import { theme } from "@/design/theme";
 import { LogOut, User } from "lucide-react-native";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { theme } from "@/design/theme";
-import Header from "@/components/Header";
+import { useAuth0 } from "react-native-auth0";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Menu() {
   const { clearSession, user } = useAuth0();
@@ -15,7 +15,7 @@ export default function Menu() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <Header>
-        <Text style={styles.title}>menu</Text>
+        <Text style={styles.title}>Menu</Text>
       </Header>
 
       <ScrollView

@@ -2,8 +2,8 @@ import { theme } from "@/design/theme";
 import { useGlobalContext } from "@/hooks/GlobalProvider";
 import { Href, usePathname, useRouter } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import { Book, Menu, Plus } from "lucide-react-native";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Book, ChartLine, Dumbbell, Menu, Plus } from "lucide-react-native";
+import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePanel } from "../design/hooks/PanelProvider";
 import AddToLogPanel from "./AddToLogPanel";
@@ -21,25 +21,28 @@ const navBackground = "rgba(255, 255, 255, 0.9)";
 export function NavOption({ icon: Icon, label, route }: NavOptionProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const isActive = pathname === route;
-  const iconColor = isActive ? theme.primaryColor : theme.secondaryTextColor;
-  const iconStroke = isActive ? 2.5 : 2;
+  const isRouteGroupActive = pathname === route || pathname.startsWith(`${route}/`);
+  const iconColor = isRouteGroupActive ? theme.primaryColor : theme.secondaryTextColor;
+  const iconStroke = isRouteGroupActive ? 2.5 : 2;
 
   return (
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="tab"
-      accessibilityState={{ selected: isActive }}
+      accessibilityState={{ selected: isRouteGroupActive }}
       onPress={() => {
-        if (!isActive) {
+        if (isRouteGroupActive && pathname !== route) {
+          router.dismissTo(route as Href);
+        } else if (!isRouteGroupActive) {
           router.navigate(route as Href);
         }
       }}
       style={({ pressed }) => [
         styles.option,
-        isActive && { backgroundColor: optionSelected },
+        isRouteGroupActive && { backgroundColor: optionSelected },
         pressed && { backgroundColor: optionPressed },
       ]}
+      disabled={label === "Analytics"}
     >
       <Icon size={24} color={iconColor} strokeWidth={iconStroke} />
     </Pressable>
@@ -47,15 +50,21 @@ export function NavOption({ icon: Icon, label, route }: NavOptionProps) {
 }
 
 export function NavBar() {
+  const pathname = usePathname();
   const { exerciseHistoryMode } = useGlobalContext();
   const insets = useSafeAreaInsets();
   const { open } = usePanel();
 
   if (exerciseHistoryMode.state === "OFF") {
     return (
-      <View style={styles.container}>
+      <View
+        style={styles.container}
+        onStartShouldSetResponderCapture={() => pathname.startsWith("/exercises/") && Keyboard.isVisible()}
+        onResponderRelease={Keyboard.dismiss}
+      >
         <View style={[styles.navBar, { marginBottom: insets.bottom }]}>
           <NavOption icon={Book} label="Log" route="/" />
+          <NavOption icon={Dumbbell} label="Exercises" route="/exercises" />
 
           <Pressable
             accessibilityLabel="Add"
@@ -66,6 +75,7 @@ export function NavBar() {
             <Plus color="#ffffff" size={27} strokeWidth={2.75} />
           </Pressable>
 
+          <NavOption icon={ChartLine} label="Analytics" route="/analytics" />
           <NavOption icon={Menu} label="Menu" route="/menu" />
         </View>
       </View>
@@ -101,7 +111,7 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     height: 44,
     justifyContent: "center",
-    minWidth: 102,
+    width: 64,
     paddingHorizontal: 12,
   },
   addButton: {

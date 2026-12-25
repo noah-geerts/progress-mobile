@@ -1,11 +1,12 @@
 import { useAuth0 } from "react-native-auth0";
+import { Alert } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "@/hooks/ApiProvider";
 import { AxiosError } from "axios";
 import type { Exercise } from "../domain/Exercise/Exercise";
 import type { ExerciseRequestDto } from "../domain/Exercise/ExerciseRequestDto";
 
-export const useGetAllExercises = () => {
+export const useGetAllExercises = ({ enabled = true } = {}) => {
   // Consume auth and api contexts
   const { user } = useAuth0();
   const api = useApi();
@@ -18,6 +19,7 @@ export const useGetAllExercises = () => {
   return useQuery<Exercise[], AxiosError>({
     queryKey: ["exercises", user?.sub],
     queryFn: getAllExercises,
+    enabled,
   });
 };
 
@@ -43,10 +45,10 @@ export const useCreateExercise = () => {
 };
 
 export const useUpdateExercise = (id: string) => {
-  // Consume auth, api, and query client contextx
   const { user } = useAuth0();
   const api = useApi();
   const queryClient = useQueryClient();
+  const exercisesKey = ["exercises", user?.sub];
 
   // Define mutation function
   const updateExercise = (body: ExerciseRequestDto) =>
@@ -57,16 +59,27 @@ export const useUpdateExercise = (id: string) => {
   // Return useMutation hook
   return useMutation<Exercise, AxiosError, ExerciseRequestDto>({
     mutationFn: updateExercise,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["exercises", user?.sub],
-      });
+    onMutate: async ({ name }) => {
+      await queryClient.cancelQueries({ queryKey: exercisesKey });
+      queryClient.setQueryData<Exercise[]>(exercisesKey, (exercises) =>
+        exercises?.map((exercise) => exercise.id === id ? { ...exercise, name } : exercise),
+      );
     },
+    onError: (error) => {
+      Alert.alert(
+        "Failed to update exercise",
+        error.response?.status === 409 ? "An exercise with that name already exists." : "Please try again.",
+      );
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: exercisesKey }),
+        queryClient.invalidateQueries({ queryKey: ["sessions", user?.sub] }),
+      ]),
   });
 };
 
 export const useDeleteExercise = (id: string) => {
-  // Consume auth, api, and query client contextx
   const { user } = useAuth0();
   const api = useApi();
   const queryClient = useQueryClient();
@@ -78,10 +91,18 @@ export const useDeleteExercise = (id: string) => {
   // Return useMutation hook
   return useMutation<void, AxiosError>({
     mutationFn: deleteExercise,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["exercises", user?.sub],
-      });
+    onError: (error) => {
+      Alert.alert(
+        "Failed to delete exercise",
+        error.response?.status === 422
+          ? "This exercise is in your log. Delete all its entries from the log first."
+          : "Please try again.",
+      );
     },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["exercises", user?.sub] }),
+        queryClient.invalidateQueries({ queryKey: ["sessions", user?.sub] }),
+      ]),
   });
 };

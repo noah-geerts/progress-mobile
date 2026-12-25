@@ -81,7 +81,10 @@ function AuthGuard() {
         screenOptions={{
           headerShown: false,
         }}
-      />
+      >
+        <Tabs.Screen name="index" />
+        <Tabs.Screen name="exercises" options={{ popToTopOnBlur: true }} />
+      </Tabs>
     </Fragment>
   );
 }

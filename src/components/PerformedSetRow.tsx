@@ -70,6 +70,7 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
             value={draftWeight ?? String(set.weight)}
             onChangeText={setDraftWeight}
             keyboardType="decimal-pad"
+            returnKeyType="done"
             style={styles.input}
             onBlur={() => handleBlur("first")}
             onFocus={() => {
@@ -85,6 +86,7 @@ export default function PerformedSetRow({ set }: PerformedSetRowProps) {
             value={draftReps ?? String(set.reps)}
             onChangeText={setDraftReps}
             keyboardType="number-pad"
+            returnKeyType="done"
             style={styles.input}
             onBlur={() => handleBlur("second")}
             onFocus={() => {
