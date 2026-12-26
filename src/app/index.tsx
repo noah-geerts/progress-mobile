@@ -4,6 +4,7 @@ import { theme } from "@/design/theme";
 import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExercise";
 import { useGlobalContext } from "@/hooks/GlobalProvider";
 import { useGetAllExercises } from "@/services/exerciseService";
+import { useGetAllMuscleGroups } from "@/services/muscleGroupService";
 import { useGetSession } from "@/services/sessionService";
 import { useRef } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
@@ -21,8 +22,9 @@ export default function Index() {
   const topBuffer = insets.top + 40;
   const bottomBuffer = insets.bottom + 50;
 
-  const exercises = useGetAllExercises(); // TODO: remove this once I have an exercise page and actual logic for fetching/modifying exercises.
-  // This just so all the existing exercises are in my cache so I can display the correct cached one when I eagerly create a PE
+  // Exercise details can open directly from the log and read both lists from cache.
+  useGetAllExercises();
+  useGetAllMuscleGroups();
 
   return (
     <SafeAreaView style={styles.container} edges={["left", "right"]}>

@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import MuscleGroupPicker from "@/components/MuscleGroupPicker";
 import FloatingModal, { floatingModalStyles } from "@/design/components/FloatingModal";
 import { theme } from "@/design/theme";
 import { useDeleteExercise, useGetAllExercises, useUpdateExercise } from "@/services/exerciseService";
@@ -13,7 +14,7 @@ export default function ExerciseDetail() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data: exercises } = useGetAllExercises({ enabled: false });
-  const { mutate: updateExercise } = useUpdateExercise(id);
+  const { mutate: updateExercise, isPending: isUpdating } = useUpdateExercise(id);
   const { mutate: deleteExercise, isPending: isDeleting } = useDeleteExercise(id);
   const [draftName, setDraftName] = useState<string | null>(null);
   const [deleteName, setDeleteName] = useState<string | null>(null);
@@ -55,9 +56,10 @@ export default function ExerciseDetail() {
           </Text>
         </Header>
         {name !== null && (
-          <View style={[styles.nameRow, { marginTop: insets.top + 65 + 12 }]}>
+          <View style={[styles.fieldRow, { marginTop: insets.top + 65 + 12 }]}>
             <Text style={styles.label}>name</Text>
             <TextInput
+              editable={!isUpdating && !isDeleting}
               value={draftName ?? name}
               onFocus={() => setDraftName("")}
               onChangeText={setDraftName}
@@ -67,11 +69,23 @@ export default function ExerciseDetail() {
             />
           </View>
         )}
+        {exercise && (
+          <View
+            style={[styles.fieldRow, { marginTop: 12 }]}
+            pointerEvents={draftName === null && !isUpdating && !isDeleting ? "auto" : "none"}
+          >
+            <Text style={styles.label}>muscle group</Text>
+            <MuscleGroupPicker
+              value={exercise.muscleGroup}
+              onSelect={(muscleGroupId: string) => updateExercise({ name: exercise.name, muscleGroupId })}
+            />
+          </View>
+        )}
         {name !== null && (
           <View
             style={styles.deleteContainer}
             onLayout={({ nativeEvent }) => setDeleteWidth(nativeEvent.layout.width)}
-            pointerEvents={draftName === null ? "auto" : "none"}
+            pointerEvents={draftName === null && !isUpdating ? "auto" : "none"}
           >
             <FloatingModal
               accessibilityLabel="delete exercise"
@@ -137,7 +151,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     textAlign: "center",
   },
-  nameRow: {
+  fieldRow: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: theme.defaultPadding,
