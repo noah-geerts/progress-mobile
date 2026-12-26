@@ -11,6 +11,7 @@ import { useAuth0 } from "react-native-auth0";
 import type { Exercise } from "../domain/Exercise/Exercise";
 import type { PerformedExercise } from "../domain/PerformedExercise/PerformedExercise";
 import type { Session } from "../domain/Session/Session";
+import { useCreateExercise } from "./exerciseService";
 
 export const useDeletePE = (id: string, sessionLocalDate: string, exerciseName: string) => {
   // Consume api, auth, and queryClient contexts
@@ -45,9 +46,11 @@ export const useDeletePE = (id: string, sessionLocalDate: string, exerciseName: 
   });
 };
 
-export type AddToLogModel = {
-  exerciseId: string;
-};
+export type AddToLogModel =
+  | { exerciseId: string; exerciseName?: never }
+  | { exerciseName: string; exerciseId?: never };
+
+class AddToLogError extends Error {}
 
 type AddToLogVariables = AddToLogModel & {
   performedExerciseId: string;
@@ -60,13 +63,12 @@ function createAddToLogVariables(model: AddToLogModel): AddToLogVariables {
 
 export const useAddToLog = (sessionLocalDate: string) => {
   const { newSetId } = useGlobalContext();
+  const { mutateAsync: createExercise } = useCreateExercise();
   const { user } = useAuth0();
   const api = useApi();
   const sessionKey = ["sessions", user?.sub, sessionLocalDate];
 
-  // Define mutation function
-  // promise that checks if the session exists, creates it if not, and then creates the performed exercise
-  const addToLog = async (variables: AddToLogVariables) => {
+  const addEntry = async (exerciseId: string, performedExerciseId: string) => {
     let session: Session | null = null;
     try {
       session = await api.get<Session>("sessions/" + sessionLocalDate).then((response) => response.data);
@@ -83,33 +85,47 @@ export const useAddToLog = (sessionLocalDate: string) => {
 
     // create a PE on the session
     const body: CreatePerformedExerciseDto = {
-      exerciseId: variables.exerciseId,
+      exerciseId,
       sessionId: session.id,
       position: getNextPosition(session.performedExercises),
     };
-    const performedExercise: PerformedExercise = await api
-      .put<PerformedExercise>("performed-exercises/" + variables.performedExerciseId, body)
+    return api
+      .put<PerformedExercise>("performed-exercises/" + performedExerciseId, body)
       .then((response) => response.data);
-    const { data: firstSet } = await api.put<PerformedSet>(`sets/${variables.firstSetId}`, {
-      performedExerciseId: performedExercise.id,
-      position: 0,
-      weight: 0,
-      reps: 1,
-    });
-    return { ...performedExercise, sets: [firstSet] };
   };
-  const mutation = useMutation<PerformedExercise, AxiosError, AddToLogVariables>({
+
+  const addToLog = async ({ exerciseId, exerciseName, performedExerciseId, firstSetId }: AddToLogVariables) => {
+    let failureMessage = "Failed to create exercise";
+    try {
+      const id = exerciseId ?? (await createExercise({ name: exerciseName })).id;
+      failureMessage = "Created exercise but failed to add it to log";
+      const performedExercise = await addEntry(id, performedExerciseId);
+      failureMessage = "Created exercise and added it to log but failed to create first set";
+      const { data: firstSet } = await api.put<PerformedSet>(`sets/${firstSetId}`, {
+        performedExerciseId: performedExercise.id,
+        position: 0,
+        weight: 0,
+        reps: 1,
+      });
+      return { ...performedExercise, sets: [firstSet] };
+    } catch (cause) {
+      if (exerciseId !== undefined) throw cause;
+      throw new AddToLogError(failureMessage, { cause });
+    }
+  };
+  const mutation = useMutation<PerformedExercise, Error, AddToLogVariables>({
     mutationFn: addToLog,
     onError: (error) => {
-      Alert.alert("Failed to add performed exercise to log");
-      console.log(error);
+      Alert.alert(error instanceof AddToLogError ? error.message : "Failed to add performed exercise to log");
+      console.log(error instanceof AddToLogError ? error.cause : error);
     },
     onMutate: async (variables, context) => {
       await context.client.cancelQueries({ queryKey: sessionKey });
 
-      const exercise = context.client
-        .getQueryData<Exercise[]>(["exercises", user?.sub])
-        ?.find((exercise) => exercise.id === variables.exerciseId);
+      const exercise =
+        variables.exerciseName !== undefined
+          ? { id: randomUUID(), name: variables.exerciseName }
+          : context.client.getQueryData<Exercise[]>(["exercises", user?.sub])?.find((exercise) => exercise.id === variables.exerciseId);
       if (!exercise) {
         throw new Error("The exerciseId didn't exist in the cache when trying to add a PE to the log");
       }
@@ -149,11 +165,11 @@ export const useAddToLog = (sessionLocalDate: string) => {
     },
   });
 
-  const mutate = useCallback<UseMutateFunction<PerformedExercise, AxiosError, AddToLogModel>>(
+  const mutate = useCallback<UseMutateFunction<PerformedExercise, Error, AddToLogModel>>(
     (model, options) => mutation.mutate(createAddToLogVariables(model), options),
     [mutation.mutate],
   );
-  const mutateAsync = useCallback<UseMutateAsyncFunction<PerformedExercise, AxiosError, AddToLogModel>>(
+  const mutateAsync = useCallback<UseMutateAsyncFunction<PerformedExercise, Error, AddToLogModel>>(
     (model, options) => mutation.mutateAsync(createAddToLogVariables(model), options),
     [mutation.mutateAsync],
   );

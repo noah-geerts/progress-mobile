@@ -3,7 +3,7 @@ import FloatingModal, { floatingModalStyles } from "@/design/components/Floating
 import { theme } from "@/design/theme";
 import { useDeleteExercise, useGetAllExercises, useUpdateExercise } from "@/services/exerciseService";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { ChevronLeft, Trash2 } from "lucide-react-native";
+import { Trash2, X } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -48,7 +48,7 @@ export default function ExerciseDetail() {
             onPress={() => router.dismissTo("/exercises")}
             style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
           >
-            <ChevronLeft color={theme.primaryTextColor} size={26} strokeWidth={2} />
+            <X color={theme.primaryTextColor} size={26} strokeWidth={2} />
           </Pressable>
           <Text numberOfLines={2} style={styles.title}>
             {name ?? "Exercise not found"}

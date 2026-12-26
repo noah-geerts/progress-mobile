@@ -4,7 +4,8 @@ import type { PerformedExercise } from "@/domain/PerformedExercise/PerformedExer
 import { useGlobalContext } from "@/hooks/GlobalProvider";
 import { useDeletePE } from "@/services/performedExerciseService";
 import { useCreateSet } from "@/services/setService";
-import { Ellipsis, History, Plus, Trash2 } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { Dumbbell, Ellipsis, History, Plus, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
@@ -14,6 +15,7 @@ type PerformedExerciseMenuProps = {
 
 export default function PerformedExerciseMenu({ performedExercise }: PerformedExerciseMenuProps) {
   const { width } = useWindowDimensions();
+  const router = useRouter();
   const menuStyle = [floatingModalStyles.content, { width: Math.min(240, width - 48) }];
   const [isOpen, setIsOpen] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -36,6 +38,11 @@ export default function PerformedExerciseMenu({ performedExercise }: PerformedEx
     const lastPosition = performedExercise.sets.reduce((position, set) => Math.max(position, set.position), -1);
 
     createSet({ performedExerciseId: performedExercise.id, position: lastPosition + 1, reps: 1, weight: 0 });
+  }
+
+  function goToExercise() {
+    router.navigate(`/exercises/${performedExercise.exercise.id}`);
+    close();
   }
 
   return (
@@ -93,9 +100,19 @@ export default function PerformedExerciseMenu({ performedExercise }: PerformedEx
                 ) : (
                   <>
                     <History size={20} color={theme.primaryTextColor} />
-                    <Text style={styles.menuLabel}>Go to previous</Text>
+                    <Text style={styles.menuLabel}>See last time</Text>
                   </>
                 )}
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={goToExercise}
+                style={({ pressed }) => [styles.menuOption, pressed && styles.pressed]}
+              >
+                <>
+                  <Dumbbell size={20} color={theme.primaryTextColor} />
+                  <Text style={styles.menuLabel}>Exercise page</Text>
+                </>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
