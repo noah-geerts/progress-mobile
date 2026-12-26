@@ -104,8 +104,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    paddingLeft: 24,
-    paddingRight: 24,
+    paddingHorizontal: theme.defaultPadding,
     columnGap: 16,
   },
   metric: {
@@ -119,12 +118,11 @@ const styles = StyleSheet.create({
     flex: 1.3,
   },
   label: {
-    color: theme.primarySelected,
-    fontSize: 13,
-    fontWeight: "500",
+    ...theme.typography.label,
     flexShrink: 1,
   },
   input: {
+    ...theme.typography.body,
     textAlign: "center",
     fontVariant: ["tabular-nums"],
     flex: 1,
@@ -132,9 +130,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surfaceColor,
     borderRadius: 999,
     minHeight: 36,
-    color: theme.primaryTextColor,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    fontSize: 16,
   },
 });

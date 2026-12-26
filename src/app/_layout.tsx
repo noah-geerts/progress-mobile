@@ -1,7 +1,8 @@
 import ApiProvider from "@/hooks/ApiProvider";
 import { Tabs } from "expo-router";
 import { Fragment, useEffect } from "react";
-import { View, Text, StyleSheet, Button } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import Button from "@/design/components/Button";
 import { Auth0Provider, useAuth0 } from "react-native-auth0";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -58,7 +59,7 @@ function AuthGuard() {
     return (
       <View style={styles.container}>
         <View style={{ height: 200 }} />
-        <Text>Loading...</Text>
+        <Text style={theme.typography.secondary}>Loading...</Text>
       </View>
     );
   }
@@ -67,8 +68,8 @@ function AuthGuard() {
     return (
       <View style={styles.container}>
         <View style={{ height: 200 }} />
-        <Text>Welcome to Progress</Text>
-        <Button title="Log in" onPress={() => authorize()} />
+        <Text style={theme.typography.pageTitle}>Welcome to Progress</Text>
+        <Button label="Log in" onPress={() => authorize()} />
       </View>
     );
   }

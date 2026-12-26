@@ -124,7 +124,7 @@ export const useAddToLog = (sessionLocalDate: string) => {
 
       const exercise =
         variables.exerciseName !== undefined
-          ? { id: randomUUID(), name: variables.exerciseName }
+          ? { id: randomUUID(), name: variables.exerciseName, muscleGroup: null }
           : context.client.getQueryData<Exercise[]>(["exercises", user?.sub])?.find((exercise) => exercise.id === variables.exerciseId);
       if (!exercise) {
         throw new Error("The exerciseId didn't exist in the cache when trying to add a PE to the log");

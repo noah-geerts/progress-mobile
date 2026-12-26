@@ -64,10 +64,8 @@ const styles = StyleSheet.create({
     transform: [{ scale: 1.06 }],
   },
   dayLabel: {
-    color: theme.primaryTextColor,
+    ...theme.typography.pageTitle,
     flex: 1,
-    fontSize: 16,
-    fontWeight: "700",
     letterSpacing: 0,
     lineHeight: 24,
     textAlign: "center",

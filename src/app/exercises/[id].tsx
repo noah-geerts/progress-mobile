@@ -34,8 +34,8 @@ export default function ExerciseDetail() {
   function handleBlur() {
     const name = draftName?.trim();
     setDraftName(null);
-    if (name && name.length >= 3 && name.length <= 50) {
-      updateExercise({ name });
+    if (exercise && name && name.length >= 3 && name.length <= 50) {
+      updateExercise({ name, muscleGroupId: exercise.muscleGroup?.id ?? null });
     }
   }
 
@@ -130,10 +130,8 @@ const styles = StyleSheet.create({
     transform: [{ scale: 1.06 }],
   },
   title: {
-    color: theme.primaryTextColor,
+    ...theme.typography.pageTitle,
     flex: 1,
-    fontSize: 16,
-    fontWeight: "700",
     lineHeight: 21,
     marginRight: theme.roundButtonSize,
     paddingHorizontal: 8,
@@ -142,28 +140,23 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 24,
+    paddingHorizontal: theme.defaultPadding,
     gap: 16,
   },
-  label: {
-    color: theme.primarySelected,
-    fontSize: 13,
-    fontWeight: "500",
-  },
+  label: theme.typography.label,
   input: {
+    ...theme.typography.body,
     flex: 1,
     textAlign: "left",
     backgroundColor: theme.surfaceColor,
     borderRadius: 999,
     minHeight: 36,
-    color: theme.primaryTextColor,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    fontSize: 16,
   },
   deleteContainer: {
-    marginHorizontal: 24,
-    marginTop: 24,
+    marginHorizontal: theme.defaultPadding,
+    marginTop: theme.defaultPadding,
   },
   deleteButton: {
     flexDirection: "row",
@@ -174,14 +167,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     gap: 8,
   },
-  deleteLabel: {
-    color: theme.dangerColor,
-    fontSize: 16,
-    fontWeight: "500",
-  },
+  deleteLabel: theme.typography.danger,
   confirmation: {
-    color: theme.primaryTextColor,
-    fontSize: 16,
+    ...theme.typography.body,
     lineHeight: 22,
     padding: 12,
     textAlign: "center",

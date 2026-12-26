@@ -49,10 +49,8 @@ export default function Menu() {
 
 const styles = StyleSheet.create({
   title: {
-    color: theme.primaryTextColor,
+    ...theme.typography.pageTitle,
     flex: 1,
-    fontSize: 16,
-    fontWeight: "700",
     letterSpacing: 0,
     lineHeight: 24,
     textAlign: "center",
@@ -66,9 +64,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   sectionHeader: {
-    color: theme.secondaryTextColor,
-    fontWeight: 700,
-    paddingLeft: 24,
+    ...theme.typography.cardTitle,
+    paddingLeft: theme.defaultPadding,
   },
   option: {
     alignItems: "center",
@@ -77,8 +74,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingTop: 12,
     paddingBottom: 12,
-    paddingLeft: 24,
-    paddingRight: 24,
+    paddingHorizontal: theme.defaultPadding,
     borderRadius: 16,
   },
   optionPressed: {
@@ -89,20 +85,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   accountLabel: {
-    color: theme.secondaryTextColor,
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 1.1,
+    ...theme.typography.label,
     marginBottom: 4,
   },
-  accountName: {
-    color: theme.primaryTextColor,
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  signOutText: {
-    color: theme.dangerColor,
-    fontSize: 16,
-    fontWeight: "600",
-  },
+  accountName: theme.typography.large,
+  signOutText: theme.typography.danger,
 });

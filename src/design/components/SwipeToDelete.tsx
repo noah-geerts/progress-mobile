@@ -241,9 +241,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   actionText: {
-    color: theme.backgroundColor,
-    fontSize: 14,
-    fontWeight: "600",
+    ...theme.typography.inverseBody,
     flexShrink: 0,
   },
 });

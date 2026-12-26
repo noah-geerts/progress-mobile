@@ -1,8 +1,8 @@
-import { useAuth0 } from "react-native-auth0";
-import { Alert } from "react-native";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "@/hooks/ApiProvider";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
+import { Alert } from "react-native";
+import { useAuth0 } from "react-native-auth0";
 import type { Exercise } from "../domain/Exercise/Exercise";
 import type { ExerciseRequestDto } from "../domain/Exercise/ExerciseRequestDto";
 
@@ -12,8 +12,7 @@ export const useGetAllExercises = ({ enabled = true } = {}) => {
   const api = useApi();
 
   // Define query function
-  const getAllExercises = () =>
-    api.get<Exercise[]>("exercises").then((response) => response.data);
+  const getAllExercises = () => api.get<Exercise[]>("exercises").then((response) => response.data);
 
   // Return useQuery hook
   return useQuery<Exercise[], AxiosError>({
@@ -30,8 +29,7 @@ export const useCreateExercise = () => {
   const queryClient = useQueryClient();
 
   // Define mutation function
-  const createExercise = (body: ExerciseRequestDto) =>
-    api.post<Exercise>("exercises", body).then((response) => response.data);
+  const createExercise = (body: ExerciseRequestDto) => api.post<Exercise>("exercises", body).then((response) => response.data);
 
   // Return useMutation hook
   return useMutation<Exercise, AxiosError, ExerciseRequestDto>({
@@ -51,10 +49,7 @@ export const useUpdateExercise = (id: string) => {
   const exercisesKey = ["exercises", user?.sub];
 
   // Define mutation function
-  const updateExercise = (body: ExerciseRequestDto) =>
-    api
-      .patch<Exercise>("exercises/" + id, body)
-      .then((response) => response.data);
+  const updateExercise = (body: ExerciseRequestDto) => api.patch<Exercise>("exercises/" + id, body).then((response) => response.data);
 
   // Return useMutation hook
   return useMutation<Exercise, AxiosError, ExerciseRequestDto>({
@@ -62,7 +57,7 @@ export const useUpdateExercise = (id: string) => {
     onMutate: async ({ name }) => {
       await queryClient.cancelQueries({ queryKey: exercisesKey });
       queryClient.setQueryData<Exercise[]>(exercisesKey, (exercises) =>
-        exercises?.map((exercise) => exercise.id === id ? { ...exercise, name } : exercise),
+        exercises?.map((exercise) => (exercise.id === id ? { ...exercise, name } : exercise)),
       );
     },
     onError: (error) => {
@@ -85,8 +80,7 @@ export const useDeleteExercise = (id: string) => {
   const queryClient = useQueryClient();
 
   // Define mutation function
-  const deleteExercise = () =>
-    api.delete<void>("exercises/" + id).then(() => {});
+  const deleteExercise = () => api.delete<void>("exercises/" + id).then(() => {});
 
   // Return useMutation hook
   return useMutation<void, AxiosError>({
@@ -94,15 +88,9 @@ export const useDeleteExercise = (id: string) => {
     onError: (error) => {
       Alert.alert(
         "Failed to delete exercise",
-        error.response?.status === 422
-          ? "This exercise is in your log. Delete all its entries from the log first."
-          : "Please try again.",
+        error.response?.status === 422 ? "This exercise is in your log. Delete all its entries from the log first." : "Please try again.",
       );
     },
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["exercises", user?.sub] }),
-        queryClient.invalidateQueries({ queryKey: ["sessions", user?.sub] }),
-      ]),
+    onSettled: () => Promise.all([queryClient.invalidateQueries({ queryKey: ["exercises", user?.sub] })]),
   });
 };

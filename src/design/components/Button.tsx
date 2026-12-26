@@ -1,5 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import { theme } from "@/design/theme";
+import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 
 type ButtonProps = {
   label: string;
@@ -18,17 +18,9 @@ export default function Button({ label, onPress, disabled = false, loading = fal
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        pressed && styles.pressed,
-        disabled && !loading && styles.disabled,
-      ]}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && !loading && styles.disabled]}
     >
-      {loading ? (
-        <ActivityIndicator color={theme.backgroundColor} />
-      ) : (
-        <Text style={styles.label}>{label}</Text>
-      )}
+      {loading ? <ActivityIndicator color={theme.backgroundColor} /> : <Text style={styles.label}>{label}</Text>}
     </Pressable>
   );
 }
@@ -40,7 +32,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.primaryColor,
     borderRadius: 24,
     minHeight: 50,
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.defaultPadding,
     paddingVertical: 12,
   },
   pressed: {
@@ -50,9 +42,7 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   label: {
-    color: theme.backgroundColor,
-    fontSize: 16,
-    fontWeight: "600",
+    ...theme.typography.inverseBody,
     textAlign: "center",
   },
 });

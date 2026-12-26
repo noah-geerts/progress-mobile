@@ -62,7 +62,7 @@ export default function Index() {
             )}
             contentContainerStyle={[
               styles.content,
-              { paddingTop: topBuffer, paddingBottom: exerciseHistoryMode.state === "OFF" ? bottomBuffer : 16 },
+              { paddingTop: topBuffer, paddingBottom: exerciseHistoryMode.state === "OFF" ? bottomBuffer : theme.defaultPadding },
             ]}
             contentInsetAdjustmentBehavior="never"
             showsVerticalScrollIndicator={false}
@@ -93,13 +93,12 @@ const styles = StyleSheet.create({
     height: 8,
   },
   statusText: {
-    color: theme.secondaryTextColor,
-    fontSize: 14,
+    ...theme.typography.secondary,
     lineHeight: 21,
-    marginTop: 57 + 24,
+    marginTop: 57 + theme.defaultPadding,
     textAlign: "center",
   },
   loadingIndicator: {
-    marginTop: 57 + 24,
+    marginTop: 57 + theme.defaultPadding,
   },
 });

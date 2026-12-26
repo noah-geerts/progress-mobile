@@ -120,7 +120,7 @@ export default function PerformedExerciseMenu({ performedExercise }: PerformedEx
                 style={({ pressed }) => [styles.menuOption, pressed && styles.pressed]}
               >
                 <Trash2 size={20} color={theme.dangerColor} />
-                <Text style={[styles.menuLabel, { color: theme.dangerColor }]}>Delete exercise</Text>
+                <Text style={[styles.menuLabel, theme.typography.danger]}>Delete exercise</Text>
               </Pressable>
             </>
           )}
@@ -148,13 +148,10 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     flex: 1,
-    color: theme.primaryTextColor,
-    fontSize: 16,
-    fontWeight: "500",
+    ...theme.typography.large,
   },
   confirmationText: {
-    color: theme.primaryTextColor,
-    fontSize: 16,
+    ...theme.typography.body,
     lineHeight: 22,
     padding: 12,
   },
@@ -168,7 +165,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(225, 225, 225, 0.6)",
   },
   deleteLabel: {
-    color: theme.dangerColor,
+    ...theme.typography.danger,
     textAlign: "center",
   },
   pressed: {

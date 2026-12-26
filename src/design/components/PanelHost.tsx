@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   panel: {
     width: "100%",
     backgroundColor: theme.backgroundColor,
-    paddingTop: 16,
+    paddingTop: theme.defaultPadding,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderColor: theme.backgroundColor,

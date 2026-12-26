@@ -1,10 +1,10 @@
+import SearchBar from "@/components/SearchBar";
 import { theme } from "@/design/theme";
 import { useGetAllExercises } from "@/services/exerciseService";
 import { type AddToLogModel, useAddToLog } from "@/services/performedExerciseService";
 import { useRouter } from "expo-router";
-import { X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { usePanel } from "../design/hooks/PanelProvider";
 import { useGlobalContext } from "../hooks/GlobalProvider";
 
@@ -54,16 +54,7 @@ export default function AddToLogPanel() {
   return (
     <View style={{ paddingBottom: keyboardHeight, gap: 16 }}>
       <View style={styles.searchBar}>
-        <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} autoFocus={true} />
-        {query !== "" && (
-          <Pressable
-            style={({ pressed }) => (pressed ? [styles.clearButton, styles.pressed] : styles.clearButton)}
-            onPress={() => setQuery("")}
-            hitSlop={20}
-          >
-            <X color={"white"} size={12} strokeWidth={3} />
-          </Pressable>
-        )}
+        <SearchBar value={query} onChangeText={setQuery} autoFocus />
       </View>
       <ScrollView style={styles.exercises} keyboardShouldPersistTaps="always">
         {exercises.isSuccess && !exercises.data?.length && !canCreate && (
@@ -78,7 +69,7 @@ export default function AddToLogPanel() {
             <Text style={[styles.exerciseName, index > 0 && styles.exerciseBorder]}>{exercise.name}</Text>
           </Pressable>
         ))}
-        {exercises.isError && <Text style={styles.errorText}>Could not load exercises. Please try again.</Text>}
+        {exercises.isError && <Text style={styles.infoText}>Could not load exercises. Please try again.</Text>}
         {canCreate && (
           <Pressable
             onPress={() => handleChooseExercise({ exerciseName })}
@@ -96,62 +87,30 @@ const styles = StyleSheet.create({
   createButton: {
     backgroundColor: theme.primaryColor,
     borderRadius: 24,
-    padding: 16,
-    marginTop: 16,
-    marginLeft: 20,
-    marginRight: 20,
+    padding: theme.defaultPadding,
+    marginTop: theme.defaultPadding,
+    marginHorizontal: theme.defaultPadding,
   },
   createPressed: {
     backgroundColor: theme.primaryPressed,
   },
   createLabel: {
-    color: theme.backgroundColor,
+    ...theme.typography.inverseBody,
     textAlign: "center",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  errorText: {
-    color: theme.secondaryTextColor,
-    fontSize: 14,
-    lineHeight: 21,
-    marginLeft: 20,
-    marginRight: 20,
   },
   infoText: {
-    fontSize: 14,
+    ...theme.typography.secondary,
     lineHeight: 21,
-    marginLeft: 20,
-    marginRight: 20,
+    marginHorizontal: theme.defaultPadding,
   },
   searchBar: {
-    height: 36,
-    borderRadius: 24,
-    backgroundColor: theme.surfaceColor,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingLeft: 12,
-    paddingRight: 12,
-    marginLeft: 16,
-    marginRight: 16,
-  },
-  searchInput: {
-    flex: 1,
-    height: "100%",
-  },
-  clearButton: {
-    backgroundColor: "#707070",
-    borderRadius: 12,
-    padding: 2,
-  },
-  pressed: {
-    backgroundColor: "#bababa",
+    marginHorizontal: theme.defaultPadding,
   },
   exercises: {
     height: 250,
   },
   exercise: {
-    paddingLeft: 20,
-    paddingRight: 20,
+    paddingHorizontal: theme.defaultPadding,
   },
   exercisePressed: {
     backgroundColor: theme.surfaceColor,
@@ -161,7 +120,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   exerciseName: {
-    fontSize: 14,
+    ...theme.typography.body,
     paddingTop: 12,
     paddingBottom: 12,
   },

@@ -45,7 +45,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    width: "90%",
+    width: "100%",
+    paddingHorizontal: theme.defaultPadding,
     height: theme.roundButtonSize,
   },
 });
