@@ -9,9 +9,11 @@ import { useCallback } from "react";
 import { Alert } from "react-native";
 import { useAuth0 } from "react-native-auth0";
 import type { Exercise } from "../domain/Exercise/Exercise";
+import type { MuscleGroup } from "../domain/MuscleGroup/MuscleGroup";
 import type { PerformedExercise } from "../domain/PerformedExercise/PerformedExercise";
 import type { Session } from "../domain/Session/Session";
 import { useCreateExercise } from "./exerciseService";
+import { useCreateMuscleGroup } from "./muscleGroupService";
 
 export const useDeletePE = (id: string, sessionLocalDate: string, exerciseName: string) => {
   // Consume api, auth, and queryClient contexts
@@ -47,8 +49,9 @@ export const useDeletePE = (id: string, sessionLocalDate: string, exerciseName: 
 };
 
 export type AddToLogModel =
-  | { exerciseId: string; exerciseName?: never }
-  | { exerciseName: string; exerciseId?: never };
+  | { exerciseId: string; exerciseName?: never; muscleGroupId?: never; muscleGroupName?: never }
+  | { exerciseName: string; exerciseId?: never; muscleGroupId: string; muscleGroupName?: never }
+  | { exerciseName: string; exerciseId?: never; muscleGroupName: string; muscleGroupId?: never };
 
 class AddToLogError extends Error {}
 
@@ -64,6 +67,7 @@ function createAddToLogVariables(model: AddToLogModel): AddToLogVariables {
 export const useAddToLog = (sessionLocalDate: string) => {
   const { newSetId } = useGlobalContext();
   const { mutateAsync: createExercise } = useCreateExercise();
+  const { mutateAsync: createMuscleGroup } = useCreateMuscleGroup();
   const { user } = useAuth0();
   const api = useApi();
   const sessionKey = ["sessions", user?.sub, sessionLocalDate];
@@ -94,10 +98,18 @@ export const useAddToLog = (sessionLocalDate: string) => {
       .then((response) => response.data);
   };
 
-  const addToLog = async ({ exerciseId, exerciseName, performedExerciseId, firstSetId }: AddToLogVariables) => {
-    let failureMessage = "Failed to create exercise";
+  const addToLog = async (variables: AddToLogVariables) => {
+    const { exerciseId, exerciseName, muscleGroupName, performedExerciseId, firstSetId } = variables;
+    let muscleGroupId = variables.muscleGroupId;
+    let failureMessage = "Failed to create muscle group";
     try {
-      const id = exerciseId ?? (await createExercise({ name: exerciseName })).id;
+      if (muscleGroupName !== undefined) {
+        muscleGroupId = (await createMuscleGroup({ name: muscleGroupName })).id;
+      }
+      failureMessage = muscleGroupName === undefined
+        ? "Failed to create exercise"
+        : `Created muscle group '${muscleGroupName}' but failed to create exercise`;
+      const id = exerciseId ?? (await createExercise({ name: exerciseName, muscleGroupId })).id;
       failureMessage = "Created exercise but failed to add it to log";
       const performedExercise = await addEntry(id, performedExerciseId);
       failureMessage = "Created exercise and added it to log but failed to create first set";
@@ -110,6 +122,10 @@ export const useAddToLog = (sessionLocalDate: string) => {
       return { ...performedExercise, sets: [firstSet] };
     } catch (cause) {
       if (exerciseId !== undefined) throw cause;
+      if (muscleGroupId === undefined && cause instanceof AxiosError) {
+        if (cause.response?.status === 422) failureMessage = "You can have up to 50 muscle groups. Choose an existing group instead.";
+        if (cause.response?.status === 409) failureMessage = "A muscle group with that name already exists. Choose it from the list.";
+      }
       throw new AddToLogError(failureMessage, { cause });
     }
   };
@@ -117,17 +133,22 @@ export const useAddToLog = (sessionLocalDate: string) => {
     mutationFn: addToLog,
     onError: (error) => {
       Alert.alert(error instanceof AddToLogError ? error.message : "Failed to add performed exercise to log");
-      console.log(error instanceof AddToLogError ? error.cause : error);
+      console.log(error.cause ?? error);
     },
     onMutate: async (variables, context) => {
       await context.client.cancelQueries({ queryKey: sessionKey });
 
-      const exercise =
-        variables.exerciseName !== undefined
-          ? { id: randomUUID(), name: variables.exerciseName, muscleGroup: null }
-          : context.client.getQueryData<Exercise[]>(["exercises", user?.sub])?.find((exercise) => exercise.id === variables.exerciseId);
-      if (!exercise) {
-        throw new Error("The exerciseId didn't exist in the cache when trying to add a PE to the log");
+      let exercise: Exercise;
+      if (variables.exerciseName !== undefined) {
+        const muscleGroup = variables.muscleGroupName !== undefined
+          ? { id: randomUUID(), name: variables.muscleGroupName }
+          : context.client.getQueryData<MuscleGroup[]>(["muscle-groups", user?.sub])?.find((group) => group.id === variables.muscleGroupId);
+        if (!muscleGroup) throw new AddToLogError("Muscle group no longer available. Choose another group.");
+        exercise = { id: randomUUID(), name: variables.exerciseName, muscleGroup };
+      } else {
+        const cached = context.client.getQueryData<Exercise[]>(["exercises", user?.sub])?.find((item) => item.id === variables.exerciseId);
+        if (!cached) throw new Error("The exerciseId didn't exist in the cache when trying to add a PE to the log");
+        exercise = cached;
       }
 
       newSetId.current = variables.firstSetId;

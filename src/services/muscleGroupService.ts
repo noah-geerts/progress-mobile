@@ -17,6 +17,19 @@ export const useGetAllMuscleGroups = ({ enabled = true } = {}) => {
   });
 };
 
+export const useCreateMuscleGroup = () => {
+  const { user } = useAuth0();
+  const api = useApi();
+  const queryClient = useQueryClient();
+
+  return useMutation<MuscleGroup, AxiosError, MuscleGroupRequestDto>({
+    mutationFn: (body) => api.post<MuscleGroup>("muscle-groups", body).then((response) => response.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["muscle-groups", user?.sub] });
+    },
+  });
+};
+
 export const useUpdateMuscleGroup = (id: string) => {
   const { user } = useAuth0();
   const api = useApi();

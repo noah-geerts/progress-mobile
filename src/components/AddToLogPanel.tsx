@@ -1,6 +1,7 @@
 import SearchBar from "@/components/SearchBar";
 import { theme } from "@/design/theme";
 import { useGetAllExercises } from "@/services/exerciseService";
+import { useGetAllMuscleGroups } from "@/services/muscleGroupService";
 import { type AddToLogModel, useAddToLog } from "@/services/performedExerciseService";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -14,20 +15,21 @@ export default function AddToLogPanel() {
   const router = useRouter();
 
   const [query, setQuery] = useState("");
+  const [exerciseName, setExerciseName] = useState<string | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const exercises = useGetAllExercises();
+  const groups = useGetAllMuscleGroups();
+  const choosingGroup = exerciseName !== null;
+  const results = choosingGroup ? groups : exercises;
 
   const localDate = currentDay.format("YYYY-MM-DD");
   const addToLog = useAddToLog(localDate);
-  const exerciseName = query.trim();
-  const search = exerciseName.toLowerCase();
-  const filteredExercises = exercises.data?.filter((exercise) => exercise.name.toLowerCase().includes(search)) ?? [];
+  const name = query.trim();
+  const search = name.toLowerCase();
+  const matches = results.data?.filter((item) => item.name.toLowerCase().includes(search)) ?? [];
   const canCreate =
-    exercises.isSuccess &&
-    search.length >= 3 &&
-    search.length <= 50 &&
-    !filteredExercises.some((exercise) => exercise.name.toLowerCase() === search);
+    results.isSuccess && name.length >= 3 && name.length <= 50 && !matches.some((item) => item.name.toLowerCase() === search);
 
   useEffect(() => {
     const show = Keyboard.addListener("keyboardWillShow", (e) => {
@@ -44,38 +46,59 @@ export default function AddToLogPanel() {
     };
   }, []);
 
-  function handleChooseExercise(model: AddToLogModel) {
+  function submit(model: AddToLogModel) {
     if (addToLog.isPending) return;
     addToLog.mutate(model);
     close();
     router.navigate("/");
   }
 
+  function handleCreate() {
+    if (exerciseName === null) {
+      setExerciseName(name);
+      setQuery("");
+    } else {
+      submit({ exerciseName, muscleGroupName: name });
+    }
+  }
+
   return (
     <View style={{ paddingBottom: keyboardHeight, gap: 16 }}>
+      {choosingGroup && <Text style={styles.title}>{`Creating exercise '${exerciseName}'`}</Text>}
       <View style={styles.searchBar}>
-        <SearchBar value={query} onChangeText={setQuery} autoFocus />
+        <SearchBar
+          key={choosingGroup ? "groups" : "exercises"}
+          value={query}
+          onChangeText={setQuery}
+          placeholder={choosingGroup ? "Select a muscle group" : "Select an exercise"}
+          autoFocus
+        />
       </View>
-      <ScrollView style={styles.exercises} keyboardShouldPersistTaps="always">
-        {exercises.isSuccess && !exercises.data?.length && !canCreate && (
-          <Text style={styles.infoText}>No exercises. Enter the name of an exercise to create it.</Text>
+      <ScrollView key={choosingGroup ? "groups" : "exercises"} style={styles.results} keyboardShouldPersistTaps="always">
+        {results.isSuccess && !results.data.length && !canCreate && (
+          <Text style={styles.infoText}>
+            {choosingGroup
+              ? "No muscle groups. Enter the name of a muscle group to create it."
+              : "No exercises. Enter the name of an exercise to create it."}
+          </Text>
         )}
-        {filteredExercises.map((exercise, index) => (
+        {matches.map((item, index) => (
           <Pressable
-            onPress={() => handleChooseExercise({ exerciseId: exercise.id })}
-            key={exercise.id}
-            style={({ pressed }) => [styles.exercise, pressed && styles.exercisePressed]}
+            onPress={() => submit(choosingGroup ? { exerciseName, muscleGroupId: item.id } : { exerciseId: item.id })}
+            key={item.id}
+            style={({ pressed }) => [styles.option, pressed && styles.optionPressed]}
           >
-            <Text style={[styles.exerciseName, index > 0 && styles.exerciseBorder]}>{exercise.name}</Text>
+            <Text style={[styles.optionName, index > 0 && styles.optionBorder]}>{item.name}</Text>
           </Pressable>
         ))}
-        {exercises.isError && <Text style={styles.infoText}>Could not load exercises. Please try again.</Text>}
+        {results.isError && (
+          <Text style={styles.infoText}>Could not load {choosingGroup ? "muscle groups" : "exercises"}. Please try again.</Text>
+        )}
         {canCreate && (
-          <Pressable
-            onPress={() => handleChooseExercise({ exerciseName })}
-            style={({ pressed }) => [styles.createButton, pressed && styles.createPressed]}
-          >
-            <Text style={styles.createLabel}>Create "{exerciseName}" and add to log</Text>
+          <Pressable onPress={handleCreate} style={({ pressed }) => [styles.createButton, pressed && styles.createPressed]}>
+            <Text style={styles.createLabel}>
+              {choosingGroup ? `Create exercise '${exerciseName}' for muscle group '${name}'` : `Create exercise "${name}"`}
+            </Text>
           </Pressable>
         )}
       </ScrollView>
@@ -84,10 +107,15 @@ export default function AddToLogPanel() {
 }
 
 const styles = StyleSheet.create({
+  title: {
+    ...theme.typography.pageTitle,
+    marginHorizontal: theme.defaultPadding,
+    textAlign: "center",
+  },
   createButton: {
     backgroundColor: theme.primaryColor,
-    borderRadius: 24,
-    padding: theme.defaultPadding,
+    borderRadius: 100,
+    padding: theme.defaultPadding - 4,
     marginTop: theme.defaultPadding,
     marginHorizontal: theme.defaultPadding,
   },
@@ -106,20 +134,20 @@ const styles = StyleSheet.create({
   searchBar: {
     marginHorizontal: theme.defaultPadding,
   },
-  exercises: {
+  results: {
     height: 250,
   },
-  exercise: {
+  option: {
     paddingHorizontal: theme.defaultPadding,
   },
-  exercisePressed: {
+  optionPressed: {
     backgroundColor: theme.surfaceColor,
   },
-  exerciseBorder: {
+  optionBorder: {
     borderTopColor: theme.borderColor,
     borderTopWidth: 1,
   },
-  exerciseName: {
+  optionName: {
     ...theme.typography.body,
     paddingTop: 12,
     paddingBottom: 12,

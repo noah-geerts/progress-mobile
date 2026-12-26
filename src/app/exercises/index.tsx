@@ -49,10 +49,12 @@ export default function Exercises() {
   const search = query.trim().toLowerCase();
   const muscleGroups = useMemo(() => {
     if (!search) return allMuscleGroups;
-    return allMuscleGroups.map((group) => ({
-      ...group,
-      exercises: group.exercises.filter((exercise) => exercise.name.toLowerCase().includes(search)),
-    }));
+    return allMuscleGroups
+      .map((group) => ({
+        ...group,
+        exercises: group.exercises.filter((exercise) => exercise.name.toLowerCase().includes(search)),
+      }))
+      .filter((group) => group.exercises.length > 0);
   }, [allMuscleGroups, search]);
   const insets = useSafeAreaInsets();
   const topBuffer = insets.top + 65;
@@ -80,7 +82,7 @@ export default function Exercises() {
           keyExtractor={(group) => group.id ?? "unassigned"}
           renderItem={({ item }) => <MuscleGroupCard muscleGroup={item} />}
           ItemSeparatorComponent={() => <View style={styles.divider} />}
-          keyboardShouldPersistTaps="handled"
+          keyboardShouldPersistTaps="never"
           ListEmptyComponent={<Text style={styles.statusText}>no exercises</Text>}
           contentContainerStyle={{ paddingTop: topBuffer, paddingBottom: bottomBuffer }}
           contentInsetAdjustmentBehavior="never"
