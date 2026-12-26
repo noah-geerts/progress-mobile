@@ -98,8 +98,8 @@ const styles = StyleSheet.create({
     borderRadius: 34,
     borderWidth: 0.7,
     flexDirection: "row",
-    height: 50,
-    justifyContent: "space-around",
+    height: 60,
+    paddingHorizontal: 6,
     shadowColor: "black",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
@@ -109,10 +109,9 @@ const styles = StyleSheet.create({
   option: {
     alignItems: "center",
     borderRadius: 26,
-    height: 44,
+    flex: 1,
+    height: 52,
     justifyContent: "center",
-    width: 64,
-    paddingHorizontal: 12,
   },
   addButton: {
     alignItems: "center",
@@ -125,6 +124,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.18,
     shadowRadius: 6,
     width: 44,
+    marginHorizontal: 6,
   },
   addButtonPressed: {
     backgroundColor: theme.primaryPressed,
