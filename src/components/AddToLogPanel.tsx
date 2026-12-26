@@ -24,7 +24,10 @@ export default function AddToLogPanel() {
   const search = exerciseName.toLowerCase();
   const filteredExercises = exercises.data?.filter((exercise) => exercise.name.toLowerCase().includes(search)) ?? [];
   const canCreate =
-    exercises.isSuccess && search.length > 2 && !filteredExercises.some((exercise) => exercise.name.toLowerCase() === search);
+    exercises.isSuccess &&
+    search.length >= 3 &&
+    search.length <= 50 &&
+    !filteredExercises.some((exercise) => exercise.name.toLowerCase() === search);
 
   useEffect(() => {
     const show = Keyboard.addListener("keyboardWillShow", (e) => {
