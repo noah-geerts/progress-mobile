@@ -13,6 +13,7 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 2. Set up .env.local:
 
 - EXPO_PUBLIC_API_URL: set this to the url of your local development backend
+- EXPO_PUBLIC_ANALYTICS_URL: Cube REST API base URL
 
 3. Start the app
 

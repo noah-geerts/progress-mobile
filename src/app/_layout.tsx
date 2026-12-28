@@ -1,3 +1,4 @@
+import AnalyticsProvider from "@/hooks/AnalyticsProvider";
 import ApiProvider from "@/hooks/ApiProvider";
 import { Tabs } from "expo-router";
 import { Fragment, useEffect } from "react";
@@ -21,18 +22,20 @@ export default function Layout() {
   return (
     <Auth0Provider domain="dev-7depnj7pxm3mr8iz.us.auth0.com" clientId="7UFjBQjLFsI5SrwF29TYb4beI9s1YOyL">
       <ApiProvider>
-        <QueryClientProvider client={queryClient}>
-          <SafeAreaProvider>
-            <GestureHandlerRootView style={styles.gestureRoot}>
-              <GlobalProvider>
-                <PanelProvider>
-                  <StatusBar style="dark" />
-                  <AuthGuard />
-                </PanelProvider>
-              </GlobalProvider>
-            </GestureHandlerRootView>
-          </SafeAreaProvider>
-        </QueryClientProvider>
+        <AnalyticsProvider>
+          <QueryClientProvider client={queryClient}>
+            <SafeAreaProvider>
+              <GestureHandlerRootView style={styles.gestureRoot}>
+                <GlobalProvider>
+                  <PanelProvider>
+                    <StatusBar style="dark" />
+                    <AuthGuard />
+                  </PanelProvider>
+                </GlobalProvider>
+              </GestureHandlerRootView>
+            </SafeAreaProvider>
+          </QueryClientProvider>
+        </AnalyticsProvider>
       </ApiProvider>
     </Auth0Provider>
   );

@@ -1,6 +1,6 @@
-import { useAuth0 } from "react-native-auth0";
-import axios, { type AxiosInstance } from "axios";
+import type { AxiosInstance } from "axios";
 import { createContext, useContext } from "react";
+import { useAuthenticatedAxios } from "./useAuthenticatedAxios";
 
 const ApiContext = createContext<AxiosInstance | null>(null);
 
@@ -13,23 +13,7 @@ export function useApi(): AxiosInstance {
 }
 
 export default function ApiProvider({ children }: { children: React.ReactNode }) {
-  const { getCredentials } = useAuth0();
-
-  const api = axios.create({
-    baseURL: process.env.EXPO_PUBLIC_API_URL,
-    withCredentials: true,
-  });
-
-  api.interceptors.request.use(
-    async (request) => {
-      const accessToken = (await getCredentials()).accessToken;
-      if (accessToken) {
-        request.headers.Authorization = `Bearer ${accessToken}`;
-      }
-      return request;
-    },
-    (error) => Promise.reject(error),
-  );
+  const api = useAuthenticatedAxios(process.env.EXPO_PUBLIC_API_URL);
 
   return <ApiContext value={api}>{children}</ApiContext>;
 }

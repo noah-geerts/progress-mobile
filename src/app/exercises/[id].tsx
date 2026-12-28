@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import MuscleGroupPicker from "@/components/MuscleGroupPicker";
+import ProjectedMaxGraph from "@/components/ProjectedMaxGraph";
 import FloatingModal, { floatingModalStyles } from "@/design/components/FloatingModal";
 import { theme } from "@/design/theme";
 import { useDeleteExercise, useGetAllExercises, useUpdateExercise } from "@/services/exerciseService";
@@ -7,6 +8,7 @@ import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Trash2, X } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ChartSelectionProvider } from "react-native-chart-kit/v2";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ExerciseDetail() {
@@ -24,6 +26,8 @@ export default function ExerciseDetail() {
 
   const exercise = exercises.find((item) => item.id === id);
   const name = exercise?.name ?? deleteName;
+  const isEditingName = draftName !== null;
+  const isBusy = isUpdating || isDeleting;
 
   function confirmDelete() {
     deleteExercise(undefined, {
@@ -41,82 +45,87 @@ export default function ExerciseDetail() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={["left", "right"]}>
-      <Pressable style={styles.container} onPress={Keyboard.dismiss} disabled={draftName === null}>
-        <Header>
-          <Pressable
-            pointerEvents={draftName === null ? "auto" : "none"}
-            onPress={() => router.dismissTo("/exercises")}
-            style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
-          >
-            <X color={theme.primaryTextColor} size={26} strokeWidth={2} />
-          </Pressable>
-          <Text numberOfLines={2} style={styles.title}>
-            {name ?? "Exercise not found"}
-          </Text>
-        </Header>
-        {name !== null && (
-          <View style={[styles.fieldRow, { marginTop: insets.top + 65 + 12 }]}>
-            <Text style={styles.label}>name</Text>
-            <TextInput
-              editable={!isUpdating && !isDeleting}
-              value={draftName ?? name}
-              onFocus={() => setDraftName("")}
-              onChangeText={setDraftName}
-              onBlur={handleBlur}
-              returnKeyType="done"
-              style={styles.input}
-            />
-          </View>
-        )}
-        {exercise && (
-          <View
-            style={[styles.fieldRow, { marginTop: 12 }]}
-            pointerEvents={draftName === null && !isUpdating && !isDeleting ? "auto" : "none"}
-          >
-            <Text style={styles.label}>muscle group</Text>
-            <MuscleGroupPicker
-              value={exercise.muscleGroup}
-              onSelect={(muscleGroupId: string) => updateExercise({ name: exercise.name, muscleGroupId })}
-            />
-          </View>
-        )}
-        {name !== null && (
-          <View
-            style={styles.deleteContainer}
-            onLayout={({ nativeEvent }) => setDeleteWidth(nativeEvent.layout.width)}
-            pointerEvents={draftName === null && !isUpdating ? "auto" : "none"}
-          >
-            <FloatingModal
-              accessibilityLabel="delete exercise"
-              position="topLeft"
-              isOpen={deleteName !== null}
-              onOpen={() => setDeleteName(name)}
-              onClose={() => {
-                if (!isDeleting) setDeleteName(null);
-              }}
-              button={
-                <View style={[styles.deleteButton, { width: deleteWidth }]}>
-                  <Trash2 size={20} color={theme.dangerColor} />
-                  <Text style={styles.deleteLabel}>delete exercise</Text>
-                </View>
-              }
+    <ChartSelectionProvider dismissOnPressOutside style={styles.container}>
+      <SafeAreaView style={styles.container} edges={["left", "right"]}>
+        <Pressable style={styles.container} onPress={Keyboard.dismiss} disabled={!isEditingName}>
+          <Header>
+            <Pressable
+              pointerEvents={isEditingName ? "none" : "auto"}
+              onPress={() => router.dismissTo("/exercises")}
+              style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
             >
-              <View style={[floatingModalStyles.content, { width: deleteWidth }]}>
-                <Text style={styles.confirmation}>Are you sure you want to delete {name}?</Text>
-                <Pressable
-                  disabled={isDeleting}
-                  onPress={confirmDelete}
-                  style={({ pressed }) => [styles.confirmButton, pressed && styles.confirmPressed]}
+              <X color={theme.primaryTextColor} size={26} strokeWidth={2} />
+            </Pressable>
+            <Text numberOfLines={2} style={styles.title}>
+              {name ?? "Exercise not found"}
+            </Text>
+          </Header>
+          <View style={{ paddingBottom: insets.bottom + theme.defaultPadding }}>
+            <View style={styles.fieldContainer}>
+              {name !== null && (
+                <View style={[styles.fieldRow, { marginTop: insets.top + 65 + 12 }]}>
+                  <Text style={styles.label}>name</Text>
+                  <TextInput
+                    editable={!isBusy}
+                    value={draftName ?? name}
+                    onFocus={() => setDraftName("")}
+                    onChangeText={setDraftName}
+                    onBlur={handleBlur}
+                    returnKeyType="done"
+                    style={styles.input}
+                  />
+                </View>
+              )}
+              {exercise && (
+                <View style={[styles.fieldRow, { marginTop: 12 }]} pointerEvents={isEditingName || isBusy ? "none" : "auto"}>
+                  <Text style={styles.label}>muscle group</Text>
+                  <MuscleGroupPicker
+                    value={exercise.muscleGroup}
+                    onSelect={(muscleGroupId: string) => updateExercise({ name: exercise.name, muscleGroupId })}
+                  />
+                </View>
+              )}
+              {name !== null && (
+                <View
+                  style={styles.deleteContainer}
+                  onLayout={({ nativeEvent }) => setDeleteWidth(nativeEvent.layout.width)}
+                  pointerEvents={isEditingName || isUpdating ? "none" : "auto"}
                 >
-                  {isDeleting ? <ActivityIndicator color={theme.dangerColor} /> : <Text style={styles.deleteLabel}>confirm</Text>}
-                </Pressable>
-              </View>
-            </FloatingModal>
+                  <FloatingModal
+                    accessibilityLabel="delete exercise"
+                    position="topLeft"
+                    isOpen={deleteName !== null}
+                    onOpen={() => setDeleteName(name)}
+                    onClose={() => {
+                      if (!isDeleting) setDeleteName(null);
+                    }}
+                    button={
+                      <View style={[styles.button, styles.deleteButton, { width: deleteWidth }]}>
+                        <Trash2 size={20} color={theme.dangerColor} />
+                        <Text style={styles.deleteLabel}>delete exercise</Text>
+                      </View>
+                    }
+                  >
+                    <View style={[floatingModalStyles.content, { width: deleteWidth }]}>
+                      <Text style={styles.confirmation}>Are you sure you want to delete {name}?</Text>
+                      <Pressable
+                        disabled={isDeleting}
+                        onPress={confirmDelete}
+                        style={({ pressed }) => [styles.button, pressed && styles.confirmPressed]}
+                      >
+                        {isDeleting ? <ActivityIndicator color={theme.dangerColor} /> : <Text style={styles.deleteLabel}>confirm</Text>}
+                      </Pressable>
+                    </View>
+                  </FloatingModal>
+                </View>
+              )}
+            </View>
+            <View style={styles.divider} />
+            {exercise && <ProjectedMaxGraph exerciseId={exercise.id} />}
           </View>
-        )}
-      </Pressable>
-    </SafeAreaView>
+        </Pressable>
+      </SafeAreaView>
+    </ChartSelectionProvider>
   );
 }
 
@@ -172,13 +181,15 @@ const styles = StyleSheet.create({
     marginHorizontal: theme.defaultPadding,
     marginTop: theme.defaultPadding,
   },
-  deleteButton: {
-    flexDirection: "row",
+  button: {
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: theme.surfaceColor,
     borderRadius: 22,
     minHeight: 44,
+  },
+  deleteButton: {
+    flexDirection: "row",
     gap: 8,
   },
   deleteLabel: theme.typography.danger,
@@ -188,14 +199,14 @@ const styles = StyleSheet.create({
     padding: 12,
     textAlign: "center",
   },
-  confirmButton: {
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 44,
-    borderRadius: 22,
-    backgroundColor: theme.surfaceColor,
-  },
   confirmPressed: {
     backgroundColor: theme.backgroundPressed,
+  },
+  divider: {
+    backgroundColor: theme.surfaceColor,
+    height: 8,
+  },
+  fieldContainer: {
+    paddingBottom: theme.defaultPadding,
   },
 });
